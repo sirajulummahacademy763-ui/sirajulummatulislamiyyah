@@ -36,7 +36,7 @@ const COURSES = ["Qur'an","Arabic Language","Islamic Studies","Western Studies",
 let me = null, staff = false, all = [], cur = COURSES[0];
 const safeUrl = u => /^https:\/\//i.test(u || "") ? u : "";
 function ytId(u) {
-  const m = String(u || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); return m ? m[1] : "";
+  const m = String(u || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/); return m ? m[1] : "";
 }
 onAuthStateChanged(auth, async u => {
   if (!u) { $("app").innerHTML = "<h1>Recorded Lectures</h1><p>Please <a href='login.html'>log in</a> to watch the lectures.</p>"; return; }
