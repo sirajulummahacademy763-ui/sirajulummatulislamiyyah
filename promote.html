@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<!-- sec-v1 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://js.paystack.co https://checkout.flutterwave.com https://meet.jit.si https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://www.google.com https://www.recaptcha.net https://*.googleapis.com https://www.gstatic.com https://*.workers.dev https://api.alquran.cloud https://cdn.mp3quran.net https://archive.org https://*.archive.org https://*.flutterwave.com https://api.paystack.co https://meet.jit.si wss://meet.jit.si; frame-src https://www.google.com https://www.recaptcha.net https://www.youtube-nocookie.com https://drive.google.com https://meet.jit.si https://checkout.flutterwave.com https://checkout.paystack.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promotion code | Sirajul Ummah Islamic Institute</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css"><script src="site.js" defer></script>
+<style>
+.cd{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:20px;max-width:520px}
+.cd input{width:100%;padding:14px;border:2px solid var(--line);border-radius:12px;font:700 1.3rem ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;text-align:center}
+.cd button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:999px;background:var(--night);color:#fff;font:700 1.1rem Figtree,sans-serif;cursor:pointer;border-bottom:4px solid #f0be4d}
+.cd button:disabled{opacity:.6}
+#m{margin-top:14px;font-weight:500}.ok{color:#1c7a4d}.er{color:#b3261e}
+</style></head><body>
+<main class="page" id="app"><h1>Promotion code</h1><div class="cd" id="box"><p>Loading...</p></div></main>
+<script type="module">
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { doc, getDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { auth, db } from "./firebase-config.js";
+const $ = id => document.getElementById(id);
+const ROLE = { supervisors: "Supervisor", principals: "Principal" };
+onAuthStateChanged(auth, async u => {
+  if (!u) return;
+  let t; try { t = await getDoc(doc(db, "teachers", u.uid)); } catch (e) {}
+  if (!t || !t.exists()) { $("box").innerHTML = "<p>This page is for teachers. Only a teacher can use a promotion code.</p>"; return; }
+  const td = t.data();
+  $("box").innerHTML = "<p>The school gave you a code to become a Supervisor or a Principal? Type it here.</p><input id='c' type='text' placeholder='SUP-XXXX-XXXX' autocomplete='off' maxlength='20' aria-label='Promotion code'><button id='go' type='button'>Use this code</button><p id='m' role='alert'></p>";
+  const say = (x, ok) => { $("m").textContent = x; $("m").className = ok ? "ok" : "er"; };
+  $("go").onclick = async () => {
+    const code = $("c").value.trim().toUpperCase().replace(/\s+/g, "");
+    if (!/^(SUP|PRN)-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) return say("That does not look like a code. Check it and try again.");
+    $("go").disabled = true; say("Checking...", true);
+    try {
+      const cd = await getDoc(doc(db, "promoCodes", code));
+      if (!cd.exists()) { say("This code is not valid."); $("go").disabled = false; return; }
+      const c = cd.data();
+      if (c.used) { say("This code was already used."); $("go").disabled = false; return; }
+      if (c.expiresAt && c.expiresAt.toMillis() < Date.now()) { say("This code has expired. Ask the school for a new one."); $("go").disabled = false; return; }
+      const nm = td.name || u.displayName || (u.email || "").split("@")[0];
+      const b = writeBatch(db);
+      b.update(doc(db, "promoCodes", code), { used: true, usedBy: u.uid, usedByName: nm, usedAt: serverTimestamp() });
+      b.set(doc(db, c.role, u.uid), { name: nm, email: u.email || "", code });
+      await b.commit();
+      $("box").innerHTML = "<h2>Done</h2><p class='ok'>You are now a " + (ROLE[c.role] || "staff member") + ". Log out and log in again with the staff link to see your new tools. The school will give you your group of classes.</p>";
+    } catch (e) { console.error(e); say("Could not use this code. Check it and try again, or ask the school."); $("go").disabled = false; }
+  };
+});
+</script></body></html>

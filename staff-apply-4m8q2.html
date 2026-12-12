@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<!-- sec-v1 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://js.paystack.co https://checkout.flutterwave.com https://meet.jit.si https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://www.google.com https://www.recaptcha.net https://*.googleapis.com https://www.gstatic.com https://*.workers.dev https://api.alquran.cloud https://cdn.mp3quran.net https://archive.org https://*.archive.org https://*.flutterwave.com https://api.paystack.co https://meet.jit.si wss://meet.jit.si; frame-src https://www.google.com https://www.recaptcha.net https://www.youtube-nocookie.com https://drive.google.com https://meet.jit.si https://checkout.flutterwave.com https://checkout.paystack.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff application | Sirajul Ummah Islamic Institute</title>
+<link rel="icon" href="logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0a3f31;--deep:#0f5a44;--lamp:#f0be4d;--ink:#12251d;--line:#cfe0d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:#eef6f1}
+.top{display:flex;align-items:center;gap:12px;padding:14px 18px;background:linear-gradient(180deg,#0a3f31,#08342a);border-bottom:3px solid var(--lamp);color:#fff}
+.top img{width:46px;height:46px}.top b{display:block;font-family:Amiri,serif;font-size:1.25rem;color:#f1c75c}.top span{font-size:.75rem;letter-spacing:.12em;font-weight:700}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 40px}
+.box{background:#fff;border-radius:22px;padding:26px 22px;box-shadow:0 10px 40px rgba(10,63,49,.10)}
+h1{margin:0 0 4px;font-size:1.7rem;color:var(--night)}.sub{margin:0 0 18px;color:#4b6358}
+h2{font-size:1.1rem;margin:26px 0 6px;color:var(--night);border-left:5px solid var(--lamp);padding-left:10px}
+label{display:block;font-size:.92rem;font-weight:500;margin:12px 0 4px}
+input[type=text],input[type=email],input[type=tel],input[type=password],input[type=date],select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--lamp);outline-offset:1px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.full{grid-column:1/-1}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.checks label{display:flex;gap:8px;align-items:center;background:#f7faf8;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;margin:0;font-weight:400;cursor:pointer}
+.grp{font-weight:700;margin:14px 0 6px;color:var(--deep);font-size:.9rem}
+.hint{color:#4b6358;font-size:.86rem;margin:0 0 6px}
+.file{background:#f7faf8;border:1.5px dashed var(--lamp);border-radius:12px;padding:12px}
+.thumb{max-width:100%;max-height:160px;border-radius:8px;margin-top:8px;display:none}
+button.go{width:100%;margin-top:22px;padding:15px;border:0;border-radius:999px;background:linear-gradient(90deg,#0a3f31,#0f5a44);border-bottom:4px solid var(--lamp);color:#fff;font:700 1.15rem Figtree,sans-serif;cursor:pointer}
+button.go:disabled{opacity:.6}
+#msg{margin-top:14px;padding:12px 14px;border-radius:12px;display:none;font-weight:500}
+#msg.err{display:block;background:#fdecea;color:#b3261e}#msg.ok{display:block;background:#e6f4ec;color:#1c7a4d}
+.done{text-align:center;padding:30px 10px}.done h1{color:#1c7a4d}
+@media(max-width:600px){.grid,.checks{grid-template-columns:1fr}}
+</style></head><body>
+<div class="top"><img src="logo.svg" alt="" width="46" height="46"><div><b>معهد سراج الأمة الإسلامية</b><span>SIRAJUL UMMAH ISLAMIC INSTITUTE</span></div></div>
+<div class="wrap"><div class="box" id="box">
+<h1>Teacher application</h1>
+<p class="sub">Fill in everything below. The school will read your application and tell you the result. Fields marked * are needed.</p>
+<form id="f" novalidate>
+<h2>About you</h2>
+<div class="grid">
+ <div class="full"><label for="name">Full name *</label><input id="name" type="text" autocomplete="name"></div>
+ <div><label for="email">Email *</label><input id="email" type="email" autocomplete="email"></div>
+ <div><label for="phone">Phone number (WhatsApp) *</label><input id="phone" type="tel" autocomplete="tel"></div>
+ <div><label for="gender">Gender *</label><select id="gender"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
+ <div><label for="dob">Date of birth</label><input id="dob" type="date"></div>
+ <div><label for="country">Country *</label><input id="country" type="text" autocomplete="country-name"></div>
+ <div><label for="state">State / city *</label><input id="state" type="text"></div>
+</div>
+<h2>Qualification</h2>
+<div class="grid">
+ <div><label for="qual">Highest qualification *</label><select id="qual"><option value="">Select</option><option>Secondary school (SSCE)</option><option>Diploma / NCE</option><option>Bachelor's degree</option><option>Master's degree</option><option>PhD</option><option>Islamic certificate / Ijazah</option><option>Other</option></select></div>
+ <div><label for="quald">Course / institution / year *</label><input id="quald" type="text" placeholder="e.g. B.A. Arabic, University of Ilorin, 2019"></div>
+</div>
+<h2>What do you want to teach?</h2>
+<p class="hint">Tick every class you are ready to teach.</p>
+<div id="classes"></div>
+<label for="subjects">Subjects you will teach *</label><input id="subjects" type="text" placeholder="e.g. Tajweed, Arabic grammar, Mathematics">
+<label for="exp">Teaching experience</label><textarea id="exp" placeholder="Where you taught before and for how long (optional)"></textarea>
+<h2>Documents</h2>
+<div class="file"><label for="cert" style="margin-top:0">Certificate * <span class="hint">(a clear photo; it is made smaller automatically)</span></label><input id="cert" type="file" accept="image/*"><img id="ct" class="thumb" alt=""></div>
+<div class="file" style="margin-top:12px"><label for="cv" style="margin-top:0">CV * <span class="hint">(PDF under 600 KB, or a photo of it)</span></label><input id="cv" type="file" accept="application/pdf,image/*"><div id="cvn" class="hint"></div></div>
+<label for="note">Anything else you want the school to know</label><textarea id="note" placeholder="Optional"></textarea>
+<h2>Your login</h2>
+<p class="hint">This creates your account. If you already have an account with this email, type its password.</p>
+<div class="grid"><div><label for="pw">Password * (8+ characters)</label><input id="pw" type="password" autocomplete="new-password"></div><div><label for="pw2">Confirm password *</label><input id="pw2" type="password" autocomplete="new-password"></div></div>
+<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input id="terms" type="checkbox" style="margin-top:4px"> <span>I confirm that everything I wrote is true, and that my documents belong to me.</span></label>
+<div id="msg" role="alert"></div>
+<button id="go" class="go" type="submit">Send my application</button>
+</form></div></div>
+<script type="module">
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { auth, db } from "./firebase-config.js";
+const $ = id => document.getElementById(id);
+const msg = (t, c) => { $("msg").textContent = t; $("msg").className = c || ""; };
+const GROUPS = [["Qur'an",["Qur'an memorization (Hifz)","Tajweed and recitation"]],["Islamic studies (Madrasah)",["Rawdatul Atfal","Ibtidai","I'dadi","Thanawi"]],["Western studies",["Kindergarten","Primary 1","Primary 2","Primary 3","Primary 4","Primary 5","Primary 6","JSS 1","JSS 2","JSS 3","SSS 1","SSS 2","SSS 3"]],["Technology",["Beginner","Intermediate","Advanced"]]];
+$("classes").innerHTML = GROUPS.map(g => '<div class="grp">' + g[0] + '</div><div class="checks">' + g[1].map(c => '<label><input type="checkbox" value="' + g[0] + ': ' + c + '"> ' + c + '</label>').join("") + '</div>').join("");
+const FILES = { cert: null, cv: null };
+function readURL(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
+function shrink(file, maxPx, limitKB) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      let s = Math.min(1, maxPx / Math.max(img.width, img.height)), q = 0.78, out;
+      for (let i = 0; i < 8; i++) {
+        const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL("image/jpeg", q);
+        if (out.length * 0.75 / 1024 <= limitKB) break;
+        q = Math.max(0.45, q - 0.1); s *= 0.85;
+      }
+      URL.revokeObjectURL(url);
+      if (out.length * 0.75 / 1024 > limitKB) rej(new Error("big")); else res(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("bad")); };
+    img.src = url;
+  });
+}
+$("cert").onchange = async () => {
+  const f = $("cert").files[0]; FILES.cert = null; $("ct").style.display = "none"; if (!f) return;
+  if (!f.type.startsWith("image/")) { msg("The certificate must be a photo (JPG or PNG).", "err"); return; }
+  try { const d = await shrink(f, 1500, 300); FILES.cert = { data: d, type: "image/jpeg", name: f.name }; $("ct").src = d; $("ct").style.display = "block"; msg(""); }
+  catch (e) { msg("Could not use this photo. Try another one.", "err"); }
+};
+$("cv").onchange = async () => {
+  const f = $("cv").files[0]; FILES.cv = null; $("cvn").textContent = ""; if (!f) return;
+  try {
+    if (f.type === "application/pdf") {
+      if (f.size > 600 * 1024) { msg("This PDF is too big (" + Math.round(f.size / 1024) + " KB). Make it under 600 KB, or send a photo of your CV.", "err"); return; }
+      FILES.cv = { data: await readURL(f), type: "application/pdf", name: f.name };
+    } else if (f.type.startsWith("image/")) FILES.cv = { data: await shrink(f, 1800, 450), type: "image/jpeg", name: f.name };
+    else { msg("The CV must be a PDF or a photo.", "err"); return; }
+    $("cvn").textContent = "Ready: " + f.name; msg("");
+  } catch (e) { msg("Could not use this file. Try another one.", "err"); }
+};
+const checked = () => [...document.querySelectorAll("#classes input:checked")].map(i => i.value);
+const errors = { "auth/invalid-credential": "This email already has an account, and the password is not the same. Type the password of that account.", "auth/wrong-password": "This email already has an account, and the password is not the same.", "auth/weak-password": "Password is too weak. Use at least 8 characters.", "auth/invalid-email": "Enter a valid email address.", "auth/network-request-failed": "No internet connection. Try again.", "auth/too-many-requests": "Too many tries. Wait a few minutes and try again." };
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  if (!v("name")) return msg("Enter your full name.", "err");
+  if (!/^\S+@\S+\.\S+$/.test(v("email"))) return msg("Enter a valid email address.", "err");
+  if (v("phone").length < 7) return msg("Enter your phone number.", "err");
+  if (!$("gender").value) return msg("Select your gender.", "err");
+  if (!v("country") || !v("state")) return msg("Enter your country and your state or city.", "err");
+  if (!$("qual").value || !v("quald")) return msg("Enter your qualification and its details.", "err");
+  if (!checked().length) return msg("Tick at least one class you want to teach.", "err");
+  if (!v("subjects")) return msg("Enter the subjects you will teach.", "err");
+  if (!FILES.cert) return msg("Add a photo of your certificate.", "err");
+  if (!FILES.cv) return msg("Add your CV.", "err");
+  if ($("pw").value.length < 8) return msg("Password must be at least 8 characters.", "err");
+  if ($("pw").value !== $("pw2").value) return msg("The two passwords do not match.", "err");
+  if (!$("terms").checked) return msg("Tick the box to confirm.", "err");
+  $("go").disabled = true; msg("Sending your application...", "ok");
+  try {
+    let cred;
+    try { cred = await createUserWithEmailAndPassword(auth, v("email"), $("pw").value); await updateProfile(cred.user, { displayName: v("name") }); }
+    catch (err) { if (err.code === "auth/email-already-in-use") cred = await signInWithEmailAndPassword(auth, v("email"), $("pw").value); else throw err; }
+    const uid = cred.user.uid;
+    const old = await getDoc(doc(db, "staffApplications", uid));
+    if (old.exists() && old.data().status === "pending") { await signOut(auth); $("box").innerHTML = '<div class="done"><h1>Already sent</h1><p>Your application is already with the school. Please wait for the result.</p></div>'; return; }
+    if (old.exists() && old.data().status === "approved") { await signOut(auth); $("box").innerHTML = '<div class="done"><h1>Already approved</h1><p>Your application was approved. Please log in with the staff link you were given.</p></div>'; return; }
+    await setDoc(doc(db, "staffFiles", uid + "_cert"), { ...FILES.cert, at: serverTimestamp() });
+    await setDoc(doc(db, "staffFiles", uid + "_cv"), { ...FILES.cv, at: serverTimestamp() });
+    await setDoc(doc(db, "staffApplications", uid), {
+      name: v("name"), email: v("email"), phone: v("phone"), gender: $("gender").value, dob: $("dob").value, country: v("country"), state: v("state"),
+      qualification: $("qual").value, qualificationDetails: v("quald"), classes: checked(), subjects: v("subjects"), experience: v("exp"), note: v("note"),
+      status: "pending", createdAt: serverTimestamp()
+    });
+    await signOut(auth);
+    $("box").innerHTML = '<div class="done"><h1>Application sent</h1><p>Thank you. The school will read your application and tell you the result. After you are approved, log in with the staff link the school sends you.</p></div>';
+    window.scrollTo(0, 0);
+  } catch (err) {
+    console.error(err);
+    msg(errors[err.code] || (err.code === "permission-denied" ? "The school could not receive this yet. Please tell the school to update the database rules." : "Could not send: " + (err.code || err.message)), "err");
+    $("go").disabled = false;
+  }
+});
+</script>
+</body></html>

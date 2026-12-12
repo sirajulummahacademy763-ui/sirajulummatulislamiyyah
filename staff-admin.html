@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<!-- sec-v1 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://js.paystack.co https://checkout.flutterwave.com https://meet.jit.si https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://www.google.com https://www.recaptcha.net https://*.googleapis.com https://www.gstatic.com https://*.workers.dev https://api.alquran.cloud https://cdn.mp3quran.net https://archive.org https://*.archive.org https://*.flutterwave.com https://api.paystack.co https://meet.jit.si wss://meet.jit.si; frame-src https://www.google.com https://www.recaptcha.net https://www.youtube-nocookie.com https://drive.google.com https://meet.jit.si https://checkout.flutterwave.com https://checkout.paystack.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff applications and codes | Sirajul Ummah Islamic Institute</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css"><script src="site.js" defer></script>
+<style>
+.cd{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:18px;margin-bottom:20px}
+.cd h2{margin-top:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+.tabs button{font:inherit;font-weight:500;padding:9px 16px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--night);cursor:pointer}
+.tabs button.on{background:var(--night);color:#fff;border-color:var(--night)}
+.cd label{display:block;font-size:.88rem;font-weight:500;margin:10px 0 3px}
+.cd input,.cd select{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px;font:inherit}
+.b{font:inherit;font-weight:700;padding:9px 16px;border:0;border-radius:10px;background:var(--night);color:#fff;cursor:pointer;margin:8px 8px 0 0}
+.b.sm{padding:6px 11px;font-size:.85rem;background:#fff;color:var(--night);border:1.5px solid var(--line)}
+.b.no{background:#b3261e}.b.ok2{background:#1c7a4d}
+.row{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;padding:5px 0;border-top:1px solid var(--line);font-size:.93rem}.row b{color:#4b6358;font-weight:500}
+.code{font:700 1.7rem ui-monospace,Menlo,monospace;letter-spacing:.08em;background:#fff8e1;border:2px dashed #f0be4d;border-radius:12px;padding:14px;text-align:center;margin:12px 0;word-break:break-all}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
+.t-un{background:#e6f4ec;color:#1c7a4d}.t-us{background:#eee;color:#555}.t-ex{background:#fdecea;color:#b3261e}.t-sup{background:#e8f0fe;color:#1a4fa0}.t-prn{background:#fff3cd;color:#8a5a00}
+.ok{color:#1c7a4d;font-weight:500}.er{color:#b3261e;font-weight:500}
+.img{max-width:100%;border-radius:10px;margin-top:8px;border:1px solid var(--line)}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+</style></head><body>
+<main class="page ad" id="app"><p>Checking access...</p></main>
+<script type="module">
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { collection, query, where, getDocs, doc, getDoc, setDoc, deleteDoc, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { auth, db } from "./firebase-config.js";
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+let me = null, tab = "pending", apps = [], codes = [], newCode = "";
+const ROLE = { supervisors: "Supervisor", principals: "Principal" };
+onAuthStateChanged(auth, async u => {
+  if (!u) return;
+  try { if (!(await getDoc(doc(db, "admins", u.uid))).exists()) throw 0; } catch (e) { $("app").innerHTML = "<h1>Staff applications</h1><p>Only admins can open this page.</p>"; return; }
+  me = u; await load();
+});
+async function load() {
+  try {
+    const a = await getDocs(collection(db, "staffApplications")); apps = a.docs.map(d => ({ id: d.id, ...d.data() }));
+    const c = await getDocs(collection(db, "promoCodes")); codes = c.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { $("app").innerHTML = "<h1>Staff applications</h1><p class='er'>Could not load. Check that the database rules were updated.</p>"; return; }
+  draw();
+}
+const when = t => { try { return t.toDate().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return ""; } };
+function draw() {
+  const pend = apps.filter(a => a.status === "pending"), done = apps.filter(a => a.status !== "pending");
+  $("app").innerHTML = "<h1>Staff applications and codes</h1><div class='tabs'>" +
+    [["pending", "Pending (" + pend.length + ")"], ["done", "Decided"], ["codes", "Promotion codes"]].map(t => "<button type='button' data-t='" + t[0] + "' class='" + (tab === t[0] ? "on" : "") + "'>" + t[1] + "</button>").join("") + "</div><p id='m'></p>" +
+    (tab === "pending" ? (pend.length ? pend.map(card).join("") : "<p>No applications waiting.</p>") : tab === "done" ? (done.length ? done.map(card).join("") : "<p>Nothing decided yet.</p>") : codesView());
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
+  document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => showFile(b.dataset.f, b));
+  document.querySelectorAll("[data-ap]").forEach(b => b.onclick = () => approve(b.dataset.ap));
+  document.querySelectorAll("[data-rj]").forEach(b => b.onclick = () => reject(b.dataset.rj));
+  document.querySelectorAll("[data-dc]").forEach(b => b.onclick = () => delCode(b.dataset.dc));
+  document.querySelectorAll("[data-cp]").forEach(b => b.onclick = () => { try { navigator.clipboard.writeText(b.dataset.cp); b.textContent = "Copied"; } catch (e) {} });
+  if ($("gen")) $("gen").onclick = gen;
+}
+function card(a) {
+  const R = (k, v) => v ? "<div class='row'><b>" + k + "</b><span>" + esc(v) + "</span></div>" : "";
+  return "<div class='cd'><h2>" + esc(a.name) + " <span class='tag " + (a.status === "approved" ? "t-un" : a.status === "rejected" ? "t-ex" : "t-us") + "'>" + esc(a.status) + "</span></h2>" +
+    R("Email", a.email) + R("Phone", a.phone) + R("Gender", a.gender) + R("Date of birth", a.dob) + R("Country / city", [a.country, a.state].filter(Boolean).join(", ")) +
+    R("Qualification", a.qualification) + R("Details", a.qualificationDetails) + R("Classes", (a.classes || []).join("; ")) + R("Subjects", a.subjects) + R("Experience", a.experience) + R("Note", a.note) + R("Sent", when(a.createdAt)) + R("Reason given", a.reason) +
+    "<div style='margin-top:8px'><button class='b sm' data-f='" + a.id + "_cert' type='button'>View certificate</button><button class='b sm' data-f='" + a.id + "_cv' type='button'>View CV</button></div><div id='f" + a.id + "'></div>" +
+    (a.status === "pending" ? "<div style='margin-top:10px'><button class='b ok2' data-ap='" + a.id + "' type='button'>Approve as teacher</button><button class='b no' data-rj='" + a.id + "' type='button'>Reject</button></div>" : "") + "</div>";
+}
+async function showFile(id, btn) {
+  const uid = id.replace(/_(cert|cv)$/, ""), box = $("f" + uid);
+  try {
+    const d = await getDoc(doc(db, "staffFiles", id)); if (!d.exists()) { box.innerHTML = "<p class='er'>File not found.</p>"; return; }
+    const x = d.data();
+    if (x.type === "application/pdf") { const bin = atob(x.data.split(",")[1]), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); const url = URL.createObjectURL(new Blob([arr], { type: "application/pdf" })); box.innerHTML = "<p><a href='" + url + "' target='_blank' rel='noopener' download='" + esc(x.name || "cv.pdf") + "'>Open or download the PDF (" + esc(x.name || "CV") + ")</a></p>"; }
+    else box.innerHTML = "<img class='img' alt='" + (id.endsWith("cv") ? "CV" : "Certificate") + "' src='" + x.data.replace(/"/g, "") + "'>";
+  } catch (e) { box.innerHTML = "<p class='er'>Could not open the file.</p>"; }
+}
+async function approve(uid) {
+  const a = apps.find(x => x.id === uid); if (!a || !confirm("Approve " + a.name + " as a teacher?")) return;
+  try {
+    const b = writeBatch(db);
+    b.set(doc(db, "teachers", uid), { name: a.name, email: a.email, phone: a.phone || "", gender: a.gender || "", qualification: a.qualification || "", subjects: a.subjects || "", classesWanted: a.classes || [], code: "application", approvedAt: serverTimestamp() }, { merge: true });
+    b.update(doc(db, "staffApplications", uid), { status: "approved", decidedBy: me.uid, decidedAt: serverTimestamp() });
+    await b.commit(); a.status = "approved"; draw(); $("m").textContent = a.name + " is now a teacher. Use Assign Teachers (admin) to give the classes."; $("m").className = "ok";
+  } catch (e) { console.error(e); alert("Could not approve. Check the database rules."); }
+}
+async function reject(uid) {
+  const a = apps.find(x => x.id === uid); if (!a) return;
+  const why = prompt("Reason for rejecting " + a.name + " (they will see it):", ""); if (why === null) return;
+  try { await setDoc(doc(db, "staffApplications", uid), { status: "rejected", reason: why.slice(0, 300), decidedBy: me.uid, decidedAt: serverTimestamp() }, { merge: true }); a.status = "rejected"; a.reason = why; draw(); }
+  catch (e) { alert("Could not reject."); }
+}
+function status(c) {
+  if (c.used) return ["Used by " + (c.usedByName || "a teacher"), "t-us"];
+  try { if (c.expiresAt && c.expiresAt.toMillis() < Date.now()) return ["Expired", "t-ex"]; } catch (e) {}
+  return ["Not used yet", "t-un"];
+}
+function codesView() {
+  const list = codes.slice().sort((a, b) => (b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0) - (a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0));
+  return "<div class='cd'><h2>Make a promotion code</h2><p style='margin:0 0 6px'>Give the code privately to a teacher. When the teacher types it on the Promotion code page, they become a Supervisor or a Principal. A code works once.</p>" +
+    "<label for='cr'>Promote to</label><select id='cr'><option value='supervisors'>Supervisor</option><option value='principals'>Principal</option></select>" +
+    "<label for='cn'>Who is it for? (your note, optional)</label><input id='cn' type='text' maxlength='60' placeholder='e.g. Ustadh Ahmad'>" +
+    "<label for='cd'>Valid for (days)</label><select id='cd'><option>1</option><option>3</option><option selected>7</option><option>14</option><option>30</option></select>" +
+    "<button class='b' id='gen' type='button'>Make the code</button>" +
+    (newCode ? "<div class='code'>" + esc(newCode) + "</div><button class='b sm' type='button' data-cp='" + esc(newCode) + "'>Copy code</button>" : "") + "</div>" +
+    "<div class='cd'><h2>All codes</h2>" + (list.length ? list.map(c => { const s = status(c); return "<div class='row' style='grid-template-columns:1fr;gap:6px'><div><b style='font-family:ui-monospace,monospace;color:#12251d'>" + esc(c.id) + "</b> <span class='tag " + (c.role === "principals" ? "t-prn" : "t-sup") + "'>" + (ROLE[c.role] || c.role) + "</span> <span class='tag " + s[1] + "'>" + esc(s[0]) + "</span></div>" + (c.note ? "<div>For: " + esc(c.note) + "</div>" : "") + "<div><button class='b sm' data-dc='" + esc(c.id) + "' type='button'>" + (c.used ? "Remove from list" : "Cancel code") + "</button></div></div>"; }).join("") : "<p>No codes yet.</p>") + "</div>";
+}
+function randCode(role) {
+  const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", r = new Uint32Array(8); crypto.getRandomValues(r);
+  const s = [...r].map(n => A[n % A.length]).join("");
+  return (role === "principals" ? "PRN" : "SUP") + "-" + s.slice(0, 4) + "-" + s.slice(4);
+}
+async function gen() {
+  const role = $("cr").value, days = Number($("cd").value) || 7, code = randCode(role);
+  try {
+    await setDoc(doc(db, "promoCodes", code), { role, note: $("cn").value.trim().slice(0, 60), used: false, createdBy: me.uid, createdAt: serverTimestamp(), expiresAt: Timestamp.fromMillis(Date.now() + days * 86400000) });
+    newCode = code; await load();
+  } catch (e) { console.error(e); alert("Could not make the code. Check the database rules."); }
+}
+async function delCode(id) { if (!confirm("Remove code " + id + "?")) return; try { await deleteDoc(doc(db, "promoCodes", id)); await load(); } catch (e) { alert("Could not remove."); } }
+</script></body></html>
