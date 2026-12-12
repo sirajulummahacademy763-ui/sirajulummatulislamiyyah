@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- sec-v1 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://js.paystack.co https://checkout.flutterwave.com https://meet.jit.si https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://www.google.com https://www.recaptcha.net https://*.googleapis.com https://www.gstatic.com https://*.workers.dev https://api.alquran.cloud https://cdn.mp3quran.net https://archive.org https://*.archive.org https://*.flutterwave.com https://api.paystack.co https://meet.jit.si wss://meet.jit.si; frame-src https://www.google.com https://www.recaptcha.net https://www.youtube-nocookie.com https://drive.google.com https://meet.jit.si https://checkout.flutterwave.com https://checkout.paystack.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff login | Sirajul Ummah Islamic Institute</title>
+<link rel="icon" href="logo.svg">
+
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0a3f31;--deep:#0f5a44;--lamp:#f0be4d;--gold:#0f5a44;--ink:#2b2f2d;--line:#e3e0d8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:#eef6f1;position:relative;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 10%,rgba(240,190,77,.16),transparent 40%),radial-gradient(circle at 90% 80%,rgba(15,90,68,.10),transparent 45%);pointer-events:none}
+.top{position:relative;display:flex;align-items:center;gap:12px;padding:20px 22px;max-width:520px;margin:0 auto}
+.top img{width:58px;height:58px}.top b{display:block;font-family:Amiri,serif;font-size:1.35rem;color:#c78a14;line-height:1.15}
+.top span{display:block;font-size:.78rem;letter-spacing:.14em;color:var(--night);font-weight:700}
+.wrap{position:relative;max-width:520px;margin:10px auto 0;padding:0 18px 30px}
+.box{background:#fff;border-radius:28px;padding:34px 26px 28px;box-shadow:0 10px 40px rgba(10,63,49,.10)}
+h1{font-size:1.9rem;margin:0;text-align:center;color:#0a3f31;font-weight:700}
+.sub{text-align:center;font-size:1.35rem;margin:6px 0 26px;color:#3a3d3b}
+label{display:block;font-size:1.02rem;font-weight:500;margin:18px 0 8px}
+.fld{display:flex;align-items:center;background:#f7f7f5;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.fld i{flex:none;width:54px;text-align:center;font-style:normal;color:#7c7f7d;font-size:1.2rem;border-right:1.5px solid var(--line);margin:10px 0;line-height:1.5}
+.fld:focus-within{border-color:var(--lamp);box-shadow:0 0 0 3px rgba(240,190,77,.35)}
+input{flex:1;min-width:0;padding:15px 16px;border:0;background:transparent;font:inherit;font-size:1.05rem;outline:0}
+.eye{flex:none;width:48px;margin:0;padding:0;background:none;border:0;color:#7c7f7d;font-size:1.1rem;cursor:pointer;border-radius:0}
+button:focus-visible,.create:focus-visible,a:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.forgot{text-align:right;margin:16px 0 4px}
+.link{width:auto;margin:0;padding:4px 0;background:none;border:0;color:var(--gold);text-decoration:underline;font:600 1rem Figtree,sans-serif;cursor:pointer}
+#btn{width:100%;margin-top:18px;padding:16px;border:0;border-radius:999px;background:linear-gradient(90deg,#0a3f31,#0f5a44);color:#fff;font:700 1.25rem Figtree,sans-serif;cursor:pointer}
+#btn:disabled{opacity:.6}
+#btn{border-bottom:4px solid var(--lamp)}
+#msg{margin-top:14px;padding:11px 13px;border-radius:12px;display:none;font-weight:500}
+#msg.err{display:block;background:#fdecea;color:#b3261e}#msg.ok{display:block;background:#e6f4ec;color:#1c7a4d}
+.new{text-align:center;margin-top:24px;color:#66696a}
+.new a{color:var(--gold);font-weight:700;text-decoration:underline}
+.create{display:block;margin-top:14px;padding:13px;border:2px solid var(--lamp);color:var(--night);border-radius:999px;font-weight:700;text-decoration:none}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}
+.roles button{padding:12px 8px;border:1.5px solid #cfe0d6;border-radius:12px;background:#fff;color:#0a3f31;font:600 1rem Figtree,sans-serif;cursor:pointer}
+.roles button.on{background:#0a3f31;color:#fff;border-color:#f0be4d;box-shadow:0 0 0 3px rgba(240,190,77,.45)}
+.stf{display:block;text-align:center;margin-top:20px;padding:12px;border-radius:12px;background:#eef6f1;color:#0a3f31;text-decoration:none;font-size:.98rem}
+.help{text-align:center;margin:26px 8px 0;font-size:1rem;color:#444}
+.foot{text-align:center;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);color:#555}
+.foot a{color:var(--gold);font-weight:600}
+</style>
+</head>
+<body>
+<div class="top"><img src="logo.svg" alt="" width="58" height="58"><div><b>معهد سراج الأمة الإسلامية</b><span>SIRAJUL UMMAH ISLAMIC INSTITUTE</span></div></div>
+<div class="wrap">
+<div class="box">
+  <h1 id="ttl">Staff Login</h1>
+  <div class="sub" id="sub">Choose your role</div>
+  <div class="roles" id="roles" role="tablist" aria-label="Role"><button type="button" data-r="teachers">Teacher</button><button type="button" data-r="supervisors">Supervisor</button><button type="button" data-r="principals">Principal</button><button type="button" data-r="admins">Admin</button></div>
+  <form id="f" novalidate>
+    <label for="email">Email</label>
+    <div class="fld"><i aria-hidden="true">@</i><input id="email" type="email" placeholder="Email" autocomplete="email"></div>
+    <label for="pw">Password</label>
+    <div class="fld"><i aria-hidden="true">&#128274;</i><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button id="eye" class="eye" type="button" aria-label="Show password">&#128065;</button></div>
+    <div class="forgot"><button id="reset" class="link" type="button">I forgot my password</button></div>
+    <div id="msg" role="alert"></div>
+    <button id="btn" type="submit">Login</button>
+  </form>
+  <a class="stf" href="login.html">Are you a student? <b>Student login</b></a>
+</div>
+<p class="help">Having trouble logging in? Tap <b>I forgot my password</b>, or contact the institute.</p>
+<div class="foot">Sirajul Ummah Islamic Institute &copy;2026<br><a href="donate.html">Support the institute &middot; Give sadaqah jariyah</a></div>
+</div>
+<script type="module">
+import { signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { auth, db } from "./firebase-config.js";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const $ = id => document.getElementById(id);
+const LABEL={teachers:"Teacher",supervisors:"Supervisor",principals:"Principal",admins:"Admin"};
+const msg = (t, c) => { $("msg").textContent = t; $("msg").className = c; };
+let role="teachers";
+function pick(r){ role=r; document.querySelectorAll("#roles button").forEach(b=>{const on=b.dataset.r===r;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false")}); $("ttl").textContent=LABEL[r]+" Login"; $("sub").textContent="Welcome"; msg("",""); }
+document.querySelectorAll("#roles button").forEach(b=>b.addEventListener("click",()=>pick(b.dataset.r)));
+{const q=(new URLSearchParams(location.search).get("role")||"").toLowerCase(); const m={teacher:"teachers",supervisor:"supervisors",principal:"principals",admin:"admins"}; if(m[q]) pick(m[q]);}
+const errors = {
+  "auth/invalid-credential": "Email or password is wrong.",
+  "auth/user-not-found": "No account with this email. Create one first.",
+  "auth/wrong-password": "Email or password is wrong.",
+  "auth/invalid-email": "Enter a valid email address.",
+  "auth/too-many-requests": "Too many tries. Wait a few minutes and try again.",
+  "auth/network-request-failed": "No internet connection. Try again."
+};
+// Voice welcome: says the full name, then lets the page continue (max 5 seconds)
+async function welcome(u){
+  try{
+    if(!("speechSynthesis" in window)) return;
+    let nm="", ttl="", kind="";
+    // Staff first (admin / teacher), then student. A "title" field on the staff record (e.g. Director, Principal, Supervisor) is spoken before the name.
+    for(const col of ["admins","principals","supervisors","teachers","students"]){
+      try{const d=await getDoc(doc(db,col,u.uid)); if(d.exists()){const x=d.data(); kind=col; nm=x.name||x.fullName||x.displayName||""; ttl=(x.title||x.position||x.designation||"").toString().trim(); break;}}catch(e){}
+    }
+    nm=(nm||u.displayName||(u.email||"").split("@")[0]||"").toString().replace(/[_.\-0-9]+/g," ").trim();
+    const OWNER_EMAIL="abdullahmiftaudeen7@gmail.com";
+    if(!ttl) ttl = (kind==="admins" && (u.email||"").toLowerCase()===OWNER_EMAIL) ? "Director and Founder" : {admins:"Director",principals:"Principal",supervisors:"Supervisor",teachers:"Teacher"}[kind]||"";
+    const who=(ttl?ttl+" ":"")+nm;
+    const text = ttl ? "Welcome, "+who+". You have successfully logged in." : "You have successfully logged in"+(nm?", "+nm:"")+".";
+    try{sessionStorage.setItem("voiceWelcome",u.uid)}catch(e){}
+    msg(text,"ok");
+    await new Promise(res=>{
+      const m=new SpeechSynthesisUtterance(text);
+      m.lang="en-US"; m.rate=.95;
+      m.onend=res; m.onerror=res; setTimeout(res,6000);
+      try{speechSynthesis.cancel(); speechSynthesis.speak(m);}catch(e){res();}
+    });
+  }catch(e){}
+}
+$("eye").addEventListener("click",()=>{const p=$("pw");p.type=p.type==="password"?"text":"password"});
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("email").value.trim(), pw = $("pw").value;
+  if (!email || !pw) return msg("Enter your email and password.", "err");
+  if (!document.querySelector("#roles .on")) return msg("Choose your role first: Teacher, Supervisor, Principal or Admin.", "err");
+  $("btn").disabled = true; msg("Logging in...", "ok");
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email, pw);
+    // The account must be of the chosen role
+    let ok=false;
+    try{ ok=(await getDoc(doc(db,role,cred.user.uid))).exists(); }catch(e){}
+    if(!ok && role==="teachers"){
+      try{ const ap=await getDoc(doc(db,"staffApplications",cred.user.uid)); if(ap.exists()){ const st=ap.data().status; if(st==="pending"){ await signOut(auth); msg("Your application is still waiting for the school. You will be able to log in after it is approved.","err"); $("btn").disabled=false; return; } if(st==="rejected"){ await signOut(auth); msg("Your application was not approved."+(ap.data().reason?" Reason: "+ap.data().reason:""),"err"); $("btn").disabled=false; return; } } }catch(e){}
+    }
+    if(!ok){ await signOut(auth); msg("This account is not a "+LABEL[role]+" account. Choose the right role above, or use the Student login if you are a student.","err"); $("btn").disabled=false; return; }
+    await welcome(cred.user);
+    location.href = "index.html";
+  }
+  catch (err) { console.error(err); msg(errors[err.code] || "Could not log in: " + err.code, "err"); $("btn").disabled = false; }
+});
+$("reset").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  if (!email) return msg("Type your email above first, then tap I forgot my password.", "err");
+  try { await sendPasswordResetEmail(auth, email); msg("Reset link sent. Check your email (and spam).", "ok"); }
+  catch (err) { msg(errors[err.code] || "Could not send the reset link.", "err"); }
+});
+</script>
+<script type="module" src="lang.js"></script>
+</body>
+</html>
