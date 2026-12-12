@@ -12,40 +12,59 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--night:#0a3f31;--deep:#0f5a44;--lamp:#f0be4d;--mist:#eef6f1;--ink:#12251d;--line:#cfe0d6}
+:root{--night:#0a3f31;--deep:#0f5a44;--lamp:#f0be4d;--gold:#0f5a44;--ink:#2b2f2d;--line:#e3e0d8}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 50% 0,rgba(240,190,77,.35),transparent 45%),var(--night)}
-.box{background:var(--mist);width:100%;max-width:420px;border-radius:14px;padding:32px 28px}
-.lamp{font-family:Amiri,serif;font-size:64px;line-height:1;text-align:center;color:#c78a14;margin-bottom:6px}
-h1{font-family:Amiri,serif;font-size:2rem;margin:0 0 20px;text-align:center}
-label{display:block;font-size:.9rem;font-weight:500;margin:14px 0 4px}
-input{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:8px;font:inherit;background:#fff}
-input:focus,button:focus-visible,.create:focus-visible{outline:3px solid var(--lamp);outline-offset:1px}
-button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:10px;background:var(--night);color:#fff;font:700 1.05rem Figtree,sans-serif;cursor:pointer}
-button:disabled{opacity:.6}
-.link{background:none;color:var(--deep);text-decoration:underline;font:500 .9rem Figtree;margin-top:12px;padding:4px}
-#msg{margin-top:14px;padding:11px 13px;border-radius:8px;display:none;font-weight:500}
+body{margin:0;min-height:100vh;font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:#eef6f1;position:relative;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 10%,rgba(240,190,77,.16),transparent 40%),radial-gradient(circle at 90% 80%,rgba(15,90,68,.10),transparent 45%);pointer-events:none}
+.top{position:relative;display:flex;align-items:center;gap:12px;padding:20px 22px;max-width:520px;margin:0 auto}
+.top img{width:58px;height:58px}.top b{display:block;font-family:Amiri,serif;font-size:1.35rem;color:#c78a14;line-height:1.15}
+.top span{display:block;font-size:.78rem;letter-spacing:.14em;color:var(--night);font-weight:700}
+.wrap{position:relative;max-width:520px;margin:10px auto 0;padding:0 18px 30px}
+.box{background:#fff;border-radius:28px;padding:34px 26px 28px;box-shadow:0 10px 40px rgba(10,63,49,.10)}
+h1{font-size:1.9rem;margin:0;text-align:center;color:#0a3f31;font-weight:700}
+.sub{text-align:center;font-size:1.35rem;margin:6px 0 26px;color:#3a3d3b}
+label{display:block;font-size:1.02rem;font-weight:500;margin:18px 0 8px}
+.fld{display:flex;align-items:center;background:#f7f7f5;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.fld i{flex:none;width:54px;text-align:center;font-style:normal;color:#7c7f7d;font-size:1.2rem;border-right:1.5px solid var(--line);margin:10px 0;line-height:1.5}
+.fld:focus-within{border-color:var(--lamp);box-shadow:0 0 0 3px rgba(240,190,77,.35)}
+input{flex:1;min-width:0;padding:15px 16px;border:0;background:transparent;font:inherit;font-size:1.05rem;outline:0}
+.eye{flex:none;width:48px;margin:0;padding:0;background:none;border:0;color:#7c7f7d;font-size:1.1rem;cursor:pointer;border-radius:0}
+button:focus-visible,.create:focus-visible,a:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.forgot{text-align:right;margin:16px 0 4px}
+.link{width:auto;margin:0;padding:4px 0;background:none;border:0;color:var(--gold);text-decoration:underline;font:600 1rem Figtree,sans-serif;cursor:pointer}
+#btn{width:100%;margin-top:18px;padding:16px;border:0;border-radius:999px;background:linear-gradient(90deg,#0a3f31,#0f5a44);color:#fff;font:700 1.25rem Figtree,sans-serif;cursor:pointer}
+#btn:disabled{opacity:.6}
+#btn{border-bottom:4px solid var(--lamp)}
+#msg{margin-top:14px;padding:11px 13px;border-radius:12px;display:none;font-weight:500}
 #msg.err{display:block;background:#fdecea;color:#b3261e}#msg.ok{display:block;background:#e6f4ec;color:#1c7a4d}
-p{text-align:center;margin:18px 0 0}
-.new{text-align:center;margin-top:22px;padding-top:18px;border-top:1.5px solid var(--line)}
-.new span{display:block;color:#4b6358;font-size:.92rem}
-.create{display:block;margin-top:10px;padding:13px;background:var(--lamp);color:var(--night);border-radius:10px;font-weight:700;font-size:1.05rem;text-decoration:none;text-align:center}
-.create:hover{background:#ffcb6b}
+.new{text-align:center;margin-top:24px;color:#66696a}
+.new a{color:var(--gold);font-weight:700;text-decoration:underline}
+.create{display:block;margin-top:14px;padding:13px;border:2px solid var(--lamp);color:var(--night);border-radius:999px;font-weight:700;text-decoration:none}
+.help{text-align:center;margin:26px 8px 0;font-size:1rem;color:#444}
+.foot{text-align:center;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);color:#555}
+.foot a{color:var(--gold);font-weight:600}
 </style>
 </head>
 <body>
+<div class="top"><img src="logo.svg" alt="" width="58" height="58"><div><b>معهد سراج الأمة الإسلامية</b><span>SIRAJUL UMMAH ISLAMIC INSTITUTE</span></div></div>
+<div class="wrap">
 <div class="box">
-  <div style="text-align:center"><img src="logo.svg" alt="Sirajul Ummah Islamic Institute" width="84" height="84"></div>
-  <h1>Welcome back</h1>
+  <h1>Participants Login</h1>
+  <div class="sub">Welcome</div>
   <form id="f" novalidate>
-    <label for="email">Email</label><input id="email" type="email" autocomplete="email">
-    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <label for="email">Email</label>
+    <div class="fld"><i aria-hidden="true">@</i><input id="email" type="email" placeholder="Email" autocomplete="email"></div>
+    <label for="pw">Password</label>
+    <div class="fld"><i aria-hidden="true">&#128274;</i><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button id="eye" class="eye" type="button" aria-label="Show password">&#128065;</button></div>
+    <div class="forgot"><button id="reset" class="link" type="button">I forgot my password</button></div>
     <div id="msg" role="alert"></div>
-    <button id="btn" type="submit">Log in</button>
-    <button id="reset" class="link" type="button">Forgot your password?</button>
+    <button id="btn" type="submit">Login</button>
   </form>
-  <div class="new"><span>New here?</span><a class="create" href="register.html">Create an account</a>
-    <a href="donate.html" style="display:block;margin-top:16px;color:var(--deep);font-weight:500;font-size:.92rem">Support the institute &middot; Give sadaqah jariyah</a></div>
+  <div class="new">Not enrolled yet? <a href="study-plan.html">Explore our programs</a>
+    <a class="create" href="register.html">Create an account</a></div>
+</div>
+<p class="help">Having trouble logging in? Tap <b>I forgot my password</b>, or contact the institute.</p>
+<div class="foot">Sirajul Ummah Islamic Institute &copy;2026<br><a href="donate.html">Support the institute &middot; Give sadaqah jariyah</a></div>
 </div>
 <script type="module">
 import { signInWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -85,6 +104,7 @@ async function welcome(u){
     });
   }catch(e){}
 }
+$("eye").addEventListener("click",()=>{const p=$("pw");p.type=p.type==="password"?"text":"password"});
 $("f").addEventListener("submit", async e => {
   e.preventDefault();
   const email = $("email").value.trim(), pw = $("pw").value;
@@ -99,7 +119,7 @@ $("f").addEventListener("submit", async e => {
 });
 $("reset").addEventListener("click", async () => {
   const email = $("email").value.trim();
-  if (!email) return msg("Type your email above first, then tap Forgot your password.", "err");
+  if (!email) return msg("Type your email above first, then tap I forgot my password.", "err");
   try { await sendPasswordResetEmail(auth, email); msg("Reset link sent. Check your email (and spam).", "ok"); }
   catch (err) { msg(errors[err.code] || "Could not send the reset link.", "err"); }
 });
