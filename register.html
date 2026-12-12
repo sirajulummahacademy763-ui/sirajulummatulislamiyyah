@@ -66,6 +66,9 @@ button:disabled{opacity:.6;cursor:wait}
 @media(min-width:900px){.zh{padding:14px clamp(18px,5vw,64px)}.zh nav{left:auto;right:clamp(18px,5vw,64px);width:340px}}
 .wrap{display:block!important;min-height:0!important}aside{display:none!important}
 main{margin:0 auto}
+.zrow{display:block!important;position:static!important;width:100%!important;margin:0!important;padding:16px 14px 16px 52px!important;border:0!important;border-top:1px solid #dbe9e1!important;border-radius:0!important;background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a3f31' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h20M12 2c3 3 4.5 6.500 4.500 10S15 19 12 22c-3-3-4.500-6.500-4.500-10S9 5 12 2z'/%3E%3C/svg%3E") no-repeat 14px center/26px!important;box-shadow:none!important;color:transparent!important;font-size:0!important;text-align:left;cursor:pointer}
+.zrow::after{content:attr(data-zl);font:500 1.12rem/1.2 Figtree,sans-serif;color:#12251d}
+.zrow:hover{background-color:#eef6f1!important}
 </style>
 </head>
 <body>
@@ -274,6 +277,11 @@ $("f").addEventListener("submit", async e => {
 });
 </script>
 <script type="module" src="lang.js"></script>
+<script>(function(){var RX=/^(العربية|English|EN|AR|En|Ar)$/;
+function find(){var l=document.querySelectorAll("button,a");for(var i=0;i<l.length;i++){var e=l[i];if(e.closest("header,nav,form,.box"))continue;if(RX.test((e.textContent||"").trim()))return e}return null}
+function label(e){var t=(e.textContent||"").trim();e.setAttribute("data-zl",/^(English|EN|En)$/.test(t)?"Ar":"En")}
+function go(){var e=find(),nv=document.querySelector("header nav");if(!e||!nv)return false;e.classList.add("zrow");label(e);nv.appendChild(e);new MutationObserver(function(){label(e)}).observe(e,{childList:true,characterData:true,subtree:true});return true}
+var n=0,iv=setInterval(function(){if(go()||++n>40)clearInterval(iv)},250)})();</script>
 </body>
 </html>
 
