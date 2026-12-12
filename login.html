@@ -113,11 +113,10 @@ $("f").addEventListener("submit", async e => {
   $("btn").disabled = true; msg("Logging in...", "ok");
   try {
     const cred = await signInWithEmailAndPassword(auth, email, pw);
-    // This page is for students. A staff account (admin, principal, supervisor, teacher) that is not also a student goes to the Staff login.
-    let isStu=false, isStaff=false;
-    try{ isStu=(await getDoc(doc(db,"students",cred.user.uid))).exists(); }catch(e){}
-    if(!isStu){ for(const col of ["admins","principals","supervisors","teachers"]){ try{ if((await getDoc(doc(db,col,cred.user.uid))).exists()){isStaff=true;break;} }catch(e){} } }
-    if(isStaff){ await signOut(auth); msg("This is the student login, so this account cannot log in here. Please use the private staff link that was sent to you.","err"); $("btn").disabled=false; return; }
+    // This page is for students only. Any staff account (admin, principal, supervisor, teacher) is refused here, even if it is also a student.
+    let isStaff=false, checked=0;
+    for(const col of ["admins","principals","supervisors","teachers"]){ try{ if((await getDoc(doc(db,col,cred.user.uid))).exists()){isStaff=true;break;} checked++; }catch(e){} }
+    if(isStaff||checked<4){ await signOut(auth); msg(isStaff?"This is the student login, so this account cannot log in here. Please use the private staff link that was sent to you.":"Could not check your account. Check your internet and try again.","err"); $("btn").disabled=false; return; }
     await welcome(cred.user);
     location.href = "index.html";
   }
