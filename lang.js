@@ -1352,4 +1352,100 @@
       return parts.join(" | ");
     }
     for (const q of PFX) { if (t.indexOf(q[0]) === 0 && (q[2] ? !/[A-Za-z]/.test(t.charAt(q[0].length) || "") : t.length >= q[0].length)) return q[2] ? q[1].replace(/\s+$/, "") + " " + t.slice(q[0].length).replace(/^\s+/, "") : q[1]; }
-    for (const p of pre) { if (t.indexOf(p[0]) === 0 && t.length > p[0].length) return p[1].replace(/\s+$/, "") + " " + t.slice(p[
+    for (const p of pre) { if (t.indexOf(p[0]) === 0 && t.length > p[0].length) return p[1].replace(/\s+$/, "") + " " + t.slice(p[0].length).replace(/^\s+/, ""); }
+    return null;
+  }
+  function tr(raw) {
+    const m = raw.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    const r = tr1(m[2]);
+    return r === null ? raw : m[1] + r + m[3];
+  }
+  const SKIP = "script,style,textarea,[translate=no],.notranslate,[data-langbtn],code,pre";
+  const ATTRS = ["placeholder", "title", "aria-label", "alt"];
+  function doNode(n) {
+    if (n.nodeType === 3) {
+      const p = n.parentElement;
+      if (!p || p.closest(SKIP)) return;
+      const v = n.nodeValue;
+      if (/^\s*SIRAJUL UMMAH ISLAMIC INSTITUTE\s*$/.test(v)) return;
+      if (/^\s*sirajul ummah islamic institute\s*$/i.test(v)) { const g = p.parentElement, a = (p.querySelector && p.querySelector("[lang=ar]")) || (g && g.querySelector("[lang=ar]")) || (p.previousElementSibling && p.previousElementSibling.matches("[lang=ar]") ? p.previousElementSibling : null); if (a && /سراج/.test(a.textContent)) return; }
+      const r = tr(v);
+      if (r !== v) n.nodeValue = r;
+    } else if (n.nodeType === 1) {
+      if (n.matches && n.matches(SKIP)) return;
+      const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
+      let x; const list = []; while ((x = w.nextNode())) list.push(x);
+      list.forEach(doNode);
+      const els = [n].concat(Array.from(n.querySelectorAll("[placeholder],[title],[aria-label],[alt],input[type=button],input[type=submit]")));
+      els.forEach(e => {
+        if (e.closest && e.closest(SKIP)) return;
+        ATTRS.forEach(a => { const v = e.getAttribute && e.getAttribute(a); if (v) { const r = tr(v); if (r !== v) e.setAttribute(a, r); } });
+        if (e.tagName === "INPUT" && /^(button|submit)$/i.test(e.type) && e.value) { const r = tr(e.value); if (r !== e.value) e.value = r; }
+      });
+    }
+  }
+  function doTitle() { const r = tr(document.title); if (r !== document.title) document.title = r; }
+  function startArabic() {
+    const st = document.createElement("style");
+    st.textContent = "html[lang=ar] body,html[lang=ar] button,html[lang=ar] input,html[lang=ar] select,html[lang=ar] textarea{font-family:Cairo,Tahoma,Arial,sans-serif}" +
+      "html[lang=ar] *{letter-spacing:0!important;text-transform:none!important}" +
+      "html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3{font-family:Amiri,Cairo,Tahoma,serif}";
+    document.head.appendChild(st);
+    const lk = document.createElement("link"); lk.rel = "stylesheet";
+    lk.href = "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Amiri:wght@400;700&display=swap";
+    document.head.appendChild(lk);
+    const oa = window.alert.bind(window), oc = window.confirm.bind(window), op = window.prompt.bind(window);
+    window.alert = m => oa(tr(String(m)));
+    window.confirm = m => oc(tr(String(m)));
+    window.prompt = (m, d) => op(tr(String(m)), d);
+    doNode(document.body); doTitle();
+    let q = false;
+    new MutationObserver(ms => {
+      if (q) return; q = true;
+      requestAnimationFrame(() => { q = false; ms.forEach(m => { if (m.type === "childList") m.addedNodes.forEach(doNode); else if (m.type === "characterData") doNode(m.target); else if (m.type === "attributes") doNode(m.target); }); doTitle(); });
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    [300, 1000, 2500, 5000].forEach(t => setTimeout(() => { doNode(document.body); doTitle(); }, t));
+  }
+
+  // ---------- language choice ----------
+  function applyDir(l) { document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr"; }
+  function choose(l) {
+    const was = lang;
+    lang = l; try { localStorage.setItem(KEY, l); } catch (e) {}
+    ["", "; domain=" + location.hostname, "; domain=." + location.hostname].forEach(d => { document.cookie = "googtrans=; path=/" + d + "; expires=Thu, 01 Jan 1970 00:00:00 GMT"; });
+    if (was === "ar" || l === "ar") { location.reload(); return; }
+    applyDir("en");
+    const m = document.getElementById("lang-modal"); if (m) m.remove();
+    button();
+  }
+  function button() {
+    const old = document.querySelector("[data-langbtn]"); if (old) old.remove();
+    const a = document.createElement("a");
+    a.href = "#"; a.setAttribute("data-langbtn", ""); a.setAttribute("translate", "no"); a.className = "notranslate";
+    a.textContent = lang === "ar" ? "English" : "العربية";
+    a.onclick = e => { e.preventDefault(); choose(lang === "ar" ? "en" : "ar"); };
+    const nv = document.querySelector("header.top nav");
+    if (nv) nv.insertBefore(a, nv.querySelector("[data-logout]") || null);
+    else { a.style.cssText = "position:fixed;top:10px;right:10px;z-index:9999;background:#f0be4d;color:#0a3f31;padding:6px 14px;border-radius:20px;font-weight:700;text-decoration:none;font-family:sans-serif"; document.body.appendChild(a); }
+  }
+  function modal() {
+    const m = document.createElement("div"); m.id = "lang-modal"; m.setAttribute("translate", "no"); m.className = "notranslate";
+    m.style.cssText = "position:fixed;inset:0;background:rgba(10,63,49,.94);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px";
+    m.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:420px;width:100%;padding:28px 22px;text-align:center;font-family:Figtree,system-ui,sans-serif;color:#0a3f31">' +
+      '<div style="font-family:Amiri,serif;font-size:1.5rem;color:#c8921a" dir="rtl" lang="ar">معهد سراج الأمة الإسلامية</div>' +
+      '<div style="font-weight:700;margin:2px 0 18px">Sirajul Ummah Islamic Institute</div>' +
+      '<h2 style="margin:0 0 6px;font-size:1.3rem">Choose your language</h2>' +
+      '<h2 style="margin:0 0 20px;font-family:Amiri,serif;font-size:1.5rem" dir="rtl" lang="ar">اختر لغتك</h2>' +
+      '<button data-l="en" style="display:block;width:100%;padding:16px;margin-bottom:12px;border:0;border-radius:12px;background:#0a3f31;color:#fff;font:inherit;font-weight:700;font-size:1.2rem;cursor:pointer">English</button>' +
+      '<button data-l="ar" style="display:block;width:100%;padding:16px;border:0;border-radius:12px;background:#f0be4d;color:#0a3f31;font-family:Amiri,serif;font-weight:700;font-size:1.5rem;cursor:pointer">العربية</button></div>';
+    document.body.appendChild(m);
+    m.querySelectorAll("[data-l]").forEach(b => b.onclick = () => choose(b.dataset.l));
+  }
+  function start() {
+    if (lang === "ar") { applyDir("ar"); startArabic(); }
+    button();
+    if (!lang) modal();
+  }
+  window.__trAr = tr;
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+})();
