@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <!-- sec-v1 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://js.paystack.co https://checkout.flutterwave.com https://meet.jit.si https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://www.google.com https://www.recaptcha.net https://*.googleapis.com https://www.gstatic.com https://*.workers.dev https://api.alquran.cloud https://cdn.mp3quran.net https://archive.org https://*.archive.org https://*.flutterwave.com https://api.paystack.co https://meet.jit.si wss://meet.jit.si; frame-src https://www.google.com https://www.recaptcha.net https://www.youtube-nocookie.com https://drive.google.com https://meet.jit.si https://checkout.flutterwave.com https://checkout.paystack.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://translate.google.com https://translate.googleapis.com 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://js.paystack.co https://checkout.flutterwave.com https://meet.jit.si https://cdn.jsdelivr.net; style-src 'self' https://translate.googleapis.com https://www.gstatic.com 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://translate.googleapis.com https://translate.google.com https://www.google.com https://www.recaptcha.net https://*.googleapis.com https://www.gstatic.com https://*.workers.dev https://api.alquran.cloud https://cdn.mp3quran.net https://archive.org https://*.archive.org https://*.flutterwave.com https://api.paystack.co https://meet.jit.si wss://meet.jit.si; frame-src https://translate.google.com https://www.google.com https://www.recaptcha.net https://www.youtube-nocookie.com https://drive.google.com https://meet.jit.si https://checkout.flutterwave.com https://checkout.paystack.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
@@ -17,39 +17,40 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:#eef6f1;position:relative;overflow-x:hidden}
 body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 10%,rgba(240,190,77,.16),transparent 40%),radial-gradient(circle at 90% 80%,rgba(15,90,68,.10),transparent 45%);pointer-events:none}
-.top{position:relative;display:flex;align-items:center;gap:12px;padding:20px 22px;max-width:520px;margin:0 auto}
-.top img{width:58px;height:58px}.top b{display:block;font-family:Amiri,serif;font-size:1.35rem;color:#c78a14;line-height:1.15}
-.top span{display:block;font-size:.78rem;letter-spacing:.14em;color:var(--night);font-weight:700}
+.top{position:relative;display:flex;align-items:center;gap:10px;padding:30px 20px 10px;max-width:520px;margin:0 auto}
+.top img{width:46px;height:46px}.top b{display:block;font-family:Amiri,serif;font-size:1.1rem;color:#c78a14;line-height:1.15}
+.top span{display:block;font-size:.62rem;letter-spacing:.1em;color:var(--night);font-weight:700}
 .wrap{position:relative;max-width:520px;margin:10px auto 0;padding:0 18px 30px}
-.box{background:#fff;border-radius:28px;padding:34px 26px 28px;box-shadow:0 10px 40px rgba(10,63,49,.10)}
-h1{font-size:1.9rem;margin:0;text-align:center;color:#0a3f31;font-weight:700}
-.sub{text-align:center;font-size:1.35rem;margin:6px 0 26px;color:#3a3d3b}
-label{display:block;font-size:1.02rem;font-weight:500;margin:18px 0 8px}
-.fld{display:flex;align-items:center;background:#f7f7f5;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
-.fld i{flex:none;width:54px;text-align:center;font-style:normal;color:#7c7f7d;font-size:1.2rem;border-right:1.5px solid var(--line);margin:10px 0;line-height:1.5}
+.box{background:#fff;border-radius:22px;padding:24px 20px 20px;box-shadow:0 10px 40px rgba(10,63,49,.10)}
+h1{font-size:1.35rem;margin:0;text-align:center;color:#0a3f31;font-weight:700}
+.sub{text-align:center;font-size:1.05rem;margin:4px 0 14px;color:#3a3d3b}
+label{display:block;font-size:.88rem;font-weight:500;margin:12px 0 6px}
+.fld{display:flex;align-items:center;background:#f7f7f5;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.fld i{flex:none;width:42px;text-align:center;font-style:normal;color:#7c7f7d;font-size:1rem;border-right:1.5px solid var(--line);margin:8px 0;line-height:1.5}
 .fld:focus-within{border-color:var(--lamp);box-shadow:0 0 0 3px rgba(240,190,77,.35)}
-input{flex:1;min-width:0;padding:15px 16px;border:0;background:transparent;font:inherit;font-size:1.05rem;outline:0}
-.eye{flex:none;width:48px;margin:0;padding:0;background:none;border:0;color:#7c7f7d;font-size:1.1rem;cursor:pointer;border-radius:0}
+input{flex:1;min-width:0;padding:11px 12px;border:0;background:transparent;font:inherit;font-size:.95rem;outline:0}
+.eye{flex:none;width:40px;margin:0;padding:0;background:none;border:0;color:#7c7f7d;font-size:1.1rem;cursor:pointer;border-radius:0}
 button:focus-visible,.create:focus-visible,a:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
-.forgot{text-align:right;margin:16px 0 4px}
-.link{width:auto;margin:0;padding:4px 0;background:none;border:0;color:var(--gold);text-decoration:underline;font:600 1rem Figtree,sans-serif;cursor:pointer}
-#btn{width:100%;margin-top:18px;padding:16px;border:0;border-radius:999px;background:linear-gradient(90deg,#0a3f31,#0f5a44);color:#fff;font:700 1.25rem Figtree,sans-serif;cursor:pointer}
+.forgot{text-align:right;margin:12px 0 2px}
+.link{width:auto;margin:0;padding:4px 0;background:none;border:0;color:var(--gold);text-decoration:underline;font:600 .86rem Figtree,sans-serif;cursor:pointer}
+#btn{width:100%;margin-top:14px;padding:12px;border:0;border-radius:14px;background:linear-gradient(90deg,#0a3f31,#0f5a44);color:#fff;font:700 1.02rem Figtree,sans-serif;cursor:pointer}
 #btn:disabled{opacity:.6}
-#btn{border-bottom:4px solid var(--lamp)}
+#btn{border-bottom:3px solid var(--lamp)}
 #msg{margin-top:14px;padding:11px 13px;border-radius:12px;display:none;font-weight:500}
 #msg.err{display:block;background:#fdecea;color:#b3261e}#msg.ok{display:block;background:#e6f4ec;color:#1c7a4d}
-.new{text-align:center;margin-top:24px;color:#66696a}
+.new{text-align:center;font-size:.88rem;margin-top:16px;color:#66696a}
 .new a{color:var(--gold);font-weight:700;text-decoration:underline}
-.create{display:block;margin-top:14px;padding:13px;border:2px solid var(--lamp);color:var(--night);border-radius:999px;font-weight:700;text-decoration:none}
+.create{display:block;text-align:center;font-size:.92rem;margin-top:10px;padding:10px;border:1.5px solid var(--lamp);color:var(--night);border-radius:14px;font-weight:700;text-decoration:none}
 .roles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}
-.roles button{padding:12px 8px;border:1.5px solid #cfe0d6;border-radius:12px;background:#fff;color:#0a3f31;font:600 1rem Figtree,sans-serif;cursor:pointer}
+.roles button{padding:12px 8px;border:1.5px solid #cfe0d6;border-radius:12px;background:#fff;color:#0a3f31;font:600 .86rem Figtree,sans-serif;cursor:pointer}
 .roles button.on{background:#0a3f31;color:#fff;border-color:#f0be4d;box-shadow:0 0 0 3px rgba(240,190,77,.45)}
 .stf{display:block;text-align:center;margin-top:20px;padding:12px;border-radius:12px;background:#eef6f1;color:#0a3f31;text-decoration:none;font-size:.98rem}
-.help{text-align:center;margin:26px 8px 0;font-size:1rem;color:#444}
-.foot{text-align:center;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);color:#555}
+.help{text-align:center;margin:18px 8px 0;font-size:.86rem;color:#444}
+.foot{text-align:center;font-size:.86rem;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);color:#555}
 .foot a{color:var(--gold);font-weight:600}
-.zlang{position:absolute!important;top:22px!important;right:18px!important;left:auto!important;bottom:auto!important;z-index:20;width:auto!important;height:auto!important;margin:0!important;padding:8px 8px 8px 38px!important;border:0!important;border-radius:10px!important;background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a3f31' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h20M12 2c3 3 4.5 6.500 4.500 10S15 19 12 22c-3-3-4.500-6.500-4.500-10S9 5 12 2z'/%3E%3C/svg%3E") no-repeat 6px center/26px!important;box-shadow:none!important;color:transparent!important;font-size:0!important;line-height:1!important;cursor:pointer}
-.zlang::after{content:attr(data-zl);display:block;font:600 1.5rem/1.1 Figtree,sans-serif;color:#0a3f31}
+.zlang{position:absolute!important;top:6px!important;right:10px!important;left:auto!important;bottom:auto!important;z-index:20;width:auto!important;height:auto!important;margin:0!important;padding:4px 10px 4px 28px!important;border:1px solid rgba(10,63,49,.18)!important;border-radius:999px!important;background-color:rgba(255,255,255,.75)!important;background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a3f31' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h20M12 2c3 3 4.5 6.500 4.500 10S15 19 12 22c-3-3-4.500-6.500-4.500-10S9 5 12 2z'/%3E%3C/svg%3E") no-repeat 8px center/16px!important;box-shadow:none!important;color:transparent!important;font-size:0!important;line-height:1!important;cursor:pointer}
+.zlang::after{content:attr(data-zl);display:block;font:600 .82rem/1.2 Figtree,sans-serif;color:#0a3f31}
+html[dir=rtl] .zlang{left:10px!important;right:auto!important;padding:4px 28px 4px 10px!important;background-position:right 8px center!important}
 .zlang:hover,.zlang:focus-visible{background-color:rgba(240,190,77,.25)!important;outline:0}
 </style>
 </head>
