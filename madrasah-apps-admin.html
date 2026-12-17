@@ -130,7 +130,7 @@ async function load() {
 }
 const ST = { new: ["New", "#fff7e0", "#8a5a00"], approved: ["Approved", "#e6f4ec", "#1c7a4d"], waiting: ["Waiting list", "#e8eefc", "#2a4a9a"], rejected: ["Rejected", "#fdecea", "#b3261e"] };
 function shell() {
-  $("app").innerHTML = '<div class="grid3" style="margin-bottom:12px;grid-template-columns:2fr 1fr"><div><label>Search</label><input id="q" type="text" placeholder="Name, phone or reference"></div>'
+  $("app").innerHTML = '<div class="grid3" style="margin-bottom:12px;grid-template-columns:2fr 1fr"><div><label>Search</label><input id="q" type="text" placeholder="Name, phone, reference or admission no."></div>'
     + '<div><label>Status</label><select id="st"><option value="all">All</option>' + Object.keys(ST).map(k => '<option value="' + k + '">' + ST[k][0] + '</option>').join("") + '</select></div>'
     + '</div><div id="cnt" class="hint"></div><div id="list"></div>';
   $("q").oninput = e => { flt.q = e.target.value.toLowerCase(); list(); }; $("st").onchange = e => { flt.st = e.target.value; list(); };
@@ -138,11 +138,11 @@ function shell() {
 function when(r) { try { const t = r.createdAt && r.createdAt.toMillis ? r.createdAt.toMillis() : 0; return t ? new Date(t).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : ""; } catch (e) { return ""; } }
 function list() {
   const f = rows.filter(r => (flt.st === "all" || (r.status || "new") === flt.st)
-    && (!flt.q || [r.name, r.pname, r.pphone, r.ref, r.pwhats].join(" ").toLowerCase().includes(flt.q)));
+    && (!flt.q || [r.name, r.pname, r.pphone, r.ref, r.pwhats, r.admissionNo].join(" ").toLowerCase().includes(flt.q)));
   $("cnt").textContent = f.length + " of " + rows.length + " applications";
   $("list").innerHTML = f.map(r => { const s = ST[r.status || "new"] || ST.new, wa = String(r.pwhats || r.pphone || "").replace(/\D/g, "").replace(/^0/, "234");
     return '<div class="card" style="padding:14px"><div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap"><img alt="" src="' + esc(r.photo || "") + '" style="width:74px;height:92px;object-fit:cover;border-radius:10px;border:2px solid #f0be4d;background:#f4f8f5">'
-      + '<div style="flex:1;min-width:200px"><b style="font-size:1.05rem">' + esc(r.name) + '</b> <span class="pill" style="background:' + s[1] + ';color:' + s[2] + '">' + s[0] + '</span>'
+      + '<div style="flex:1;min-width:200px"><b style="font-size:1.05rem">' + esc(r.name) + '</b> <span class="pill" style="background:' + s[1] + ';color:' + s[2] + '">' + s[0] + '</span>' + (r.admissionNo ? ' <span class="pill" style="background:#0a3f31;color:#f0be4d">Adm. No: ' + esc(r.admissionNo) + '</span>' : "")
       + '<div class="hint" style="margin:2px 0">' + esc(r.gender) + " &middot; " + esc(r.age) + " yrs" + '</div>'
       + '<div class="hint" style="margin:2px 0">Parent: ' + esc(r.pname) + " (" + esc(r.rel) + ") &middot; " + esc(r.pphone) + '</div>'
       + '<div class="hint" style="margin:2px 0"><span style="font-family:ui-monospace,monospace">' + esc(r.ref) + "</span> &middot; " + esc(when(r)) + '</div></div></div>'
@@ -155,8 +155,8 @@ function list() {
   $("list").querySelectorAll("button[data-a]").forEach(b => b.onclick = () => act(b));
 }
 const MSG = {
-  approved: { en: (r) => "Assalamu alaikum " + r.pname + ". Alhamdulillah, the application for " + r.name + " at Sirajul Ummah Islamic Institute (physical madrasah) has been APPROVED. Reference: " + r.ref + ". We will contact you with the next steps. JazakumuLlahu khayran.",
-    ar: (r) => "السلام عليكم " + r.pname + ". الحمد لله، تمت الموافقة على طلب قبول " + r.name + " في معهد سراج الأمة الإسلامية (المدرسة الحضورية). رقم المرجع: " + r.ref + ". سنتواصل معكم بالخطوات التالية. جزاكم الله خيرًا.",
+  approved: { en: (r) => "Assalamu alaikum " + r.pname + ". Alhamdulillah, the application for " + r.name + " at Sirajul Ummah Islamic Institute (physical madrasah) has been APPROVED. Admission number: " + (r.admissionNo || "-") + ". Reference: " + r.ref + ". We will contact you with the next steps. JazakumuLlahu khayran.",
+    ar: (r) => "السلام عليكم " + r.pname + ". الحمد لله، تمت الموافقة على طلب قبول " + r.name + " في معهد سراج الأمة الإسلامية (المدرسة الحضورية). رقم القبول: " + (r.admissionNo || "-") + ". رقم المرجع: " + r.ref + ". سنتواصل معكم بالخطوات التالية. جزاكم الله خيرًا.",
     sub: "Your application is approved" },
   waiting: { en: (r) => "Assalamu alaikum " + r.pname + ". The application for " + r.name + " at Sirajul Ummah Islamic Institute (physical madrasah) has been put on the WAITING LIST. Reference: " + r.ref + ". We will tell you as soon as a place is ready. JazakumuLlahu khayran.",
     ar: (r) => "السلام عليكم " + r.pname + ". تم وضع طلب " + r.name + " في معهد سراج الأمة الإسلامية (المدرسة الحضورية) في قائمة الانتظار. رقم المرجع: " + r.ref + ". سنخبركم فور توفّر مقعد. جزاكم الله خيرًا.",
@@ -166,6 +166,12 @@ const MSG = {
     sub: "About your application" },
   new: { en: (r) => "Assalamu alaikum " + r.pname + ". This is Sirajul Ummah Islamic Institute about the application for " + r.name + " (Reference: " + r.ref + ").", ar: (r) => "السلام عليكم " + r.pname + ". معكم معهد سراج الأمة الإسلامية بخصوص طلب " + r.name + " (رقم المرجع: " + r.ref + ").", sub: "Your application" }
 };
+// Admission number: SUII/2026/001, 002, ... (counts up for each year)
+function nextAdmNo() {
+  const y = new Date().getFullYear(), pre = "SUII/" + y + "/";
+  let mx = 0; rows.forEach(x => { const a = String(x.admissionNo || ""); if (a.startsWith(pre)) mx = Math.max(mx, parseInt(a.slice(pre.length), 10) || 0); });
+  return pre + String(mx + 1).padStart(3, "0");
+}
 function waNum(s) { let d = String(s || "").replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); if (d.startsWith("0")) d = "234" + d.slice(1); return d; }
 function askSend(r, status) {
   const m = MSG[status] || MSG.new, old = document.getElementById("mdlg"); if (old) old.remove();
@@ -190,7 +196,11 @@ async function act(b) {
   try {
     if (b.dataset.a === "msg") { askSend(r, r.status || "new"); }
     else if (b.dataset.a === "pdf") { const t = b.textContent; b.textContent = "Making PDF..."; const ms = r.createdAt && r.createdAt.toMillis ? r.createdAt.toMillis() : 0; downloadBlob(await buildPdf(Object.assign({}, r, { createdAtMs: ms })), "Madrasah-Admission-" + r.ref + ".pdf"); b.textContent = t; }
-    else { await updateDoc(doc(db, "madrasahApplications", r.id), { status: b.dataset.a }); r.status = b.dataset.a; list(); askSend(r, b.dataset.a); return; }
+    else {
+      const upd = { status: b.dataset.a };
+      if (b.dataset.a === "approved" && !r.admissionNo) { upd.admissionNo = nextAdmNo(); }
+      await updateDoc(doc(db, "madrasahApplications", r.id), upd); Object.assign(r, upd); list(); askSend(r, b.dataset.a); return;
+    }
   } catch (e) { console.error(e); alert("That did not work. Try again."); }
   b.disabled = false;
 }
