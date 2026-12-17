@@ -178,6 +178,8 @@ async function drawForm(d, logo) {
   // reference line
   draw(x, "Ref: " + d.ref, M, y + 40, { size: 28, bold: true, color: D1 });
   draw(x, "Date: " + d.dateText, M, y + 40, { size: 24, color: MUTE, w: W - 2 * M, align: "right" });
+  if (d.admissionNo) { x.fillStyle = "#fff7e0"; x.fillRect(W / 2 - 215, y + 4, 430, 50); x.strokeStyle = G; x.lineWidth = 3; x.strokeRect(W / 2 - 215, y + 4, 430, 50);
+    draw(x, "Admission No: " + d.admissionNo, W / 2 - 215, y + 40, { size: 27, bold: true, color: D1, w: 430, align: "center" }); }
   y += 62;
   y = sectionTitle(x, y, "1  Student", "الطالب");
   // photo
