@@ -150,14 +150,47 @@ function list() {
       + '<button class="alt" data-a="pdf" data-id="' + esc(r.id) + '" style="flex:0 0 auto">Download PDF</button>'
       + '<a class="alt" href="tel:' + esc(r.pphone) + '" style="padding:10px 16px;border-radius:12px;border:1.5px solid #0a3f31;color:#0a3f31;text-decoration:none;font-weight:700;font-size:.95rem">Call</a>'
       + (wa ? '<a class="alt" target="_blank" rel="noopener" href="https://wa.me/' + wa + '" style="padding:10px 16px;border-radius:12px;border:1.5px solid #0a3f31;color:#0a3f31;text-decoration:none;font-weight:700;font-size:.95rem">WhatsApp</a>' : "")
+      + '<button class="alt" data-a="msg" data-id="' + esc(r.id) + '" style="flex:0 0 auto">Message parent</button>'
       + '<button data-a="approved" data-id="' + esc(r.id) + '" style="flex:0 0 auto">Approve</button><button class="alt" data-a="waiting" data-id="' + esc(r.id) + '" style="flex:0 0 auto">Waiting list</button><button class="alt" data-a="rejected" data-id="' + esc(r.id) + '" style="flex:0 0 auto;color:#b3261e;border-color:#b3261e">Reject</button></div></div>'; }).join("") || '<p class="hint">No applications yet.</p>';
   $("list").querySelectorAll("button[data-a]").forEach(b => b.onclick = () => act(b));
+}
+const MSG = {
+  approved: { en: (r) => "Assalamu alaikum " + r.pname + ". Alhamdulillah, the application for " + r.name + " at Sirajul Ummah Islamic Institute (physical madrasah) has been APPROVED. Reference: " + r.ref + ". We will contact you with the next steps. JazakumuLlahu khayran.",
+    ar: (r) => "السلام عليكم " + r.pname + ". الحمد لله، تمت الموافقة على طلب قبول " + r.name + " في معهد سراج الأمة الإسلامية (المدرسة الحضورية). رقم المرجع: " + r.ref + ". سنتواصل معكم بالخطوات التالية. جزاكم الله خيرًا.",
+    sub: "Your application is approved" },
+  waiting: { en: (r) => "Assalamu alaikum " + r.pname + ". The application for " + r.name + " at Sirajul Ummah Islamic Institute (physical madrasah) has been put on the WAITING LIST. Reference: " + r.ref + ". We will tell you as soon as a place is ready. JazakumuLlahu khayran.",
+    ar: (r) => "السلام عليكم " + r.pname + ". تم وضع طلب " + r.name + " في معهد سراج الأمة الإسلامية (المدرسة الحضورية) في قائمة الانتظار. رقم المرجع: " + r.ref + ". سنخبركم فور توفّر مقعد. جزاكم الله خيرًا.",
+    sub: "Your application is on the waiting list" },
+  rejected: { en: (r) => "Assalamu alaikum " + r.pname + ". We are sorry, we are not able to accept the application for " + r.name + " at Sirajul Ummah Islamic Institute (physical madrasah) at this time. Reference: " + r.ref + ". You may contact the madrasah for more information. JazakumuLlahu khayran.",
+    ar: (r) => "السلام عليكم " + r.pname + ". نعتذر، لا يمكننا قبول طلب " + r.name + " في معهد سراج الأمة الإسلامية (المدرسة الحضورية) في الوقت الحالي. رقم المرجع: " + r.ref + ". يمكنكم التواصل مع المدرسة لمزيد من المعلومات. جزاكم الله خيرًا.",
+    sub: "About your application" },
+  new: { en: (r) => "Assalamu alaikum " + r.pname + ". This is Sirajul Ummah Islamic Institute about the application for " + r.name + " (Reference: " + r.ref + ").", ar: (r) => "السلام عليكم " + r.pname + ". معكم معهد سراج الأمة الإسلامية بخصوص طلب " + r.name + " (رقم المرجع: " + r.ref + ").", sub: "Your application" }
+};
+function waNum(s) { let d = String(s || "").replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); if (d.startsWith("0")) d = "234" + d.slice(1); return d; }
+function askSend(r, status) {
+  const m = MSG[status] || MSG.new, old = document.getElementById("mdlg"); if (old) old.remove();
+  const ov = document.createElement("div"); ov.id = "mdlg"; ov.style.cssText = "position:fixed;inset:0;background:#000a;z-index:99;display:grid;place-items:center;padding:14px;overflow:auto";
+  const num = waNum(r.pwhats || r.pphone);
+  ov.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:520px;width:100%;padding:16px"><h2 style="margin:0 0 4px;font-size:1.1rem">Tell the parent</h2>'
+    + '<p class="hint" style="margin:0 0 8px">' + esc(r.pname) + " &middot; " + esc(r.pphone) + (r.pemail ? " &middot; " + esc(r.pemail) : "") + '</p>'
+    + '<div style="display:flex;gap:8px;margin-bottom:8px"><button type="button" id="mEn" class="alt" style="flex:1">Write in English</button><button type="button" id="mAr" class="alt" style="flex:1">Write in Arabic</button></div>'
+    + '<textarea id="mTxt" style="min-height:150px"></textarea><p class="hint" style="margin:6px 0">You can edit the message first (for example, add the class time or a reason).</p>'
+    + '<div style="display:grid;gap:8px"><a id="mWa" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;padding:12px;border-radius:12px;background:#0a3f31;color:#fff;font-weight:700">Send on WhatsApp</a>'
+    + (r.pemail ? '<a id="mMail" style="display:block;text-align:center;text-decoration:none;padding:12px;border-radius:12px;border:1.5px solid #0a3f31;color:#0a3f31;font-weight:700">Send by email</a>' : '')
+    + '<button type="button" id="mClose" class="alt">Close</button></div></div>';
+  document.body.appendChild(ov);
+  const t = ov.querySelector("#mTxt");
+  const set = l => { t.value = m[l](r); upd(); ov.querySelector("#mEn").style.background = l === "en" ? "#fff7e0" : ""; ov.querySelector("#mAr").style.background = l === "ar" ? "#fff7e0" : ""; if (l === "ar") { t.dir = "rtl"; } else { t.dir = "ltr"; } };
+  const upd = () => { ov.querySelector("#mWa").href = num ? "https://wa.me/" + num + "?text=" + encodeURIComponent(t.value) : "#"; const ml = ov.querySelector("#mMail"); if (ml) ml.href = "mailto:" + encodeURIComponent(r.pemail) + "?subject=" + encodeURIComponent("Sirajul Ummah Islamic Institute - " + m.sub) + "&body=" + encodeURIComponent(t.value); };
+  t.oninput = upd; ov.querySelector("#mEn").onclick = () => set("en"); ov.querySelector("#mAr").onclick = () => set("ar"); ov.querySelector("#mClose").onclick = () => ov.remove();
+  set(r.lang === "ar" ? "ar" : "en");
 }
 async function act(b) {
   const r = rows.find(x => x.id === b.dataset.id); if (!r) return; b.disabled = true;
   try {
-    if (b.dataset.a === "pdf") { const t = b.textContent; b.textContent = "Making PDF..."; const ms = r.createdAt && r.createdAt.toMillis ? r.createdAt.toMillis() : 0; downloadBlob(await buildPdf(Object.assign({}, r, { createdAtMs: ms })), "Madrasah-Admission-" + r.ref + ".pdf"); b.textContent = t; }
-    else { await updateDoc(doc(db, "madrasahApplications", r.id), { status: b.dataset.a }); r.status = b.dataset.a; list(); return; }
+    if (b.dataset.a === "msg") { askSend(r, r.status || "new"); }
+    else if (b.dataset.a === "pdf") { const t = b.textContent; b.textContent = "Making PDF..."; const ms = r.createdAt && r.createdAt.toMillis ? r.createdAt.toMillis() : 0; downloadBlob(await buildPdf(Object.assign({}, r, { createdAtMs: ms })), "Madrasah-Admission-" + r.ref + ".pdf"); b.textContent = t; }
+    else { await updateDoc(doc(db, "madrasahApplications", r.id), { status: b.dataset.a }); r.status = b.dataset.a; list(); askSend(r, b.dataset.a); return; }
   } catch (e) { console.error(e); alert("That did not work. Try again."); }
   b.disabled = false;
 }
