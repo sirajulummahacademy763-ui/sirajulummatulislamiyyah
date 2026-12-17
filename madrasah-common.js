@@ -26,8 +26,8 @@ export const GENDERS = [["Male", "ذكر"], ["Female", "أنثى"]];
 // Rules and regulations. h = heading, p = text. [English, Arabic]
 export const RULES = [
   { h: ["Admission", "القبول"],
-    p: ["Children from 4 years old and above may join, in KG 1, KG 2, Primary 3 to 5, JSS 1 to 3 and SS 1 to 3. The parent or guardian fills the online form truthfully and brings the printed PDF to the madrasah. A place is confirmed only after the madrasah approves the application.",
-        "يُقبل الأطفال من سن أربع سنوات فما فوق في الصفوف: الروضة 1 و2، والابتدائي 3 إلى 5، والمتوسط 1 إلى 3، والثانوي 1 إلى 3. يملأ وليّ الأمر الاستمارة إلكترونيًا بصدق، ويحضر نسخة PDF المطبوعة إلى المدرسة. لا يُؤكَّد المقعد إلا بعد موافقة المدرسة على الطلب."] },
+    p: ["Children from 4 years old and above may join. The parent or guardian fills the online form truthfully and brings the printed PDF to the madrasah. A place is confirmed only after the madrasah approves the application.",
+        "يُقبل الأطفال من سن أربع سنوات فما فوق. يملأ وليّ الأمر الاستمارة إلكترونيًا بصدق، ويحضر نسخة PDF المطبوعة إلى المدرسة. لا يُؤكَّد المقعد إلا بعد موافقة المدرسة على الطلب."] },
   { h: ["Attendance and time", "الحضور والمواعيد"],
     p: ["Students come on time on their class days. If a student will be absent, the parent tells the teacher the reason, on the same day if possible. Repeated absence or lateness without a reason leads to a warning to the parent.",
         "يحضر الطالب في الموعد المحدد في أيام صفه. وإذا تغيّب الطالب فعلى وليّ الأمر إبلاغ المعلم بالسبب في اليوم نفسه إن أمكن. ويؤدي تكرار الغياب أو التأخر بلا عذر إلى إنذار وليّ الأمر."] },
@@ -181,17 +181,16 @@ async function drawForm(d, logo) {
   y += 62;
   y = sectionTitle(x, y, "1  Student", "الطالب");
   // photo
-  const px = M, py = y, pw = 220, ph = 270;
+  const px = M, py = y, pw = 190, ph = 238;
   x.fillStyle = "#f4f8f5"; x.fillRect(px, py, pw, ph);
   if (d.photo) { const im = await loadImg(d.photo); if (im) { const s = Math.max(pw / im.width, ph / im.height), w = im.width * s, h = im.height * s; x.save(); x.beginPath(); x.rect(px, py, pw, ph); x.clip(); x.drawImage(im, px + (pw - w) / 2, py + (ph - h) / 2, w, h); x.restore(); } }
   x.strokeStyle = G; x.lineWidth = 5; x.strokeRect(px, py, pw, ph);
   // fields right of photo
-  const fx = M + pw + 40, fw = W - M - fx, half = (fw - 28) / 2;
+  const fx = M + pw + 36, fw = W - M - fx, half = (fw - 28) / 2;
   let ry = py;
   ry += cell(x, fx, ry, fw, "Full name", "الاسم الكامل", d.name); 
   const a = d.age != null ? "  (" + d.age + " yrs)" : "";
   cell(x, fx, ry, half, "Gender", "الجنس", lab(GENDERS, d.gender)); const h2 = cell(x, fx + half + 28, ry, half, "Date of birth", "تاريخ الميلاد", d.dob + a); ry += h2;
-  cell(x, fx, ry, half, "Class applying for", "الصف المطلوب", lab(CLASSES, d.cls)); const h3 = cell(x, fx + half + 28, ry, half, "Preferred time", "الوقت المفضل", lab(SESSIONS, d.sess)); ry += h3;
   y = Math.max(py + ph, ry) + 14;
   y = sectionTitle(x, y, "2  Home", "السكن");
   y = row(x, y, [["Home address", "عنوان المنزل", d.address]], 2) + 6;
