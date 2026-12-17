@@ -108,7 +108,7 @@ html[dir=rtl] .card h2,html[dir=rtl] .ph{flex-direction:row}
 <script>(function(){var h=document.getElementById("zh"),b=document.getElementById("zmb");function s(o){h.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false")}b.onclick=function(e){e.stopPropagation();s(!h.classList.contains("open"))};document.addEventListener("click",function(e){if(!h.contains(e.target))s(false)});document.addEventListener("keydown",function(e){if(e.key==="Escape")s(false)})})();</script>
 <main style="max-width:980px">
   <h1>Madrasah applications</h1>
-  <p class="sub">Forms sent from the online admission form. Open the PDF, call the parent, and approve or reject.</p>
+  <p class="sub">Forms sent from the online admission form. Open the PDF, call the parent, and approve or reject. Rejecting deletes the application.</p>
   <div id="app"><p class="hint">Loading...</p></div>
 </main>
 <script type="module">
@@ -151,7 +151,7 @@ function list() {
       + '<a class="alt" href="tel:' + esc(r.pphone) + '" style="padding:10px 16px;border-radius:12px;border:1.5px solid #0a3f31;color:#0a3f31;text-decoration:none;font-weight:700;font-size:.95rem">Call</a>'
       + (wa ? '<a class="alt" target="_blank" rel="noopener" href="https://wa.me/' + wa + '" style="padding:10px 16px;border-radius:12px;border:1.5px solid #0a3f31;color:#0a3f31;text-decoration:none;font-weight:700;font-size:.95rem">WhatsApp</a>' : "")
       + '<button class="alt" data-a="msg" data-id="' + esc(r.id) + '" style="flex:0 0 auto">Message parent</button>'
-      + '<button data-a="approved" data-id="' + esc(r.id) + '" style="flex:0 0 auto">Approve</button><button class="alt" data-a="waiting" data-id="' + esc(r.id) + '" style="flex:0 0 auto">Waiting list</button><button class="alt" data-a="rejected" data-id="' + esc(r.id) + '" style="flex:0 0 auto;color:#b3261e;border-color:#b3261e">Reject</button></div></div>'; }).join("") || '<p class="hint">No applications yet.</p>';
+      + '<button data-a="approved" data-id="' + esc(r.id) + '" style="flex:0 0 auto">Approve</button><button class="alt" data-a="waiting" data-id="' + esc(r.id) + '" style="flex:0 0 auto">Waiting list</button><button class="alt" data-a="rejected" data-id="' + esc(r.id) + '" style="flex:0 0 auto;color:#b3261e;border-color:#b3261e">Reject and delete</button></div></div>'; }).join("") || '<p class="hint">No applications yet.</p>';
   $("list").querySelectorAll("button[data-a]").forEach(b => b.onclick = () => act(b));
 }
 const MSG = {
@@ -168,9 +168,10 @@ const MSG = {
 };
 // Admission number: SUII/2026/001, 002, ... (counts up for each year)
 function nextAdmNo() {
-  const y = new Date().getFullYear(), pre = "SUII/" + y + "/";
-  let mx = 0; rows.forEach(x => { const a = String(x.admissionNo || ""); if (a.startsWith(pre)) mx = Math.max(mx, parseInt(a.slice(pre.length), 10) || 0); });
-  return pre + String(mx + 1).padStart(3, "0");
+  const y = new Date().getFullYear(), pre = "SUII/" + y + "/", used = new Set();
+  rows.forEach(x => { const a = String(x.admissionNo || ""); if (a.startsWith(pre)) used.add(parseInt(a.slice(pre.length), 10) || 0); });
+  let n = 1; while (used.has(n)) n++;
+  return pre + String(n).padStart(3, "0");
 }
 function waNum(s) { let d = String(s || "").replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); if (d.startsWith("0")) d = "234" + d.slice(1); return d; }
 function askSend(r, status) {
@@ -197,6 +198,10 @@ async function act(b) {
     if (b.dataset.a === "msg") { askSend(r, r.status || "new"); }
     else if (b.dataset.a === "pdf") { const t = b.textContent; b.textContent = "Making PDF..."; const ms = r.createdAt && r.createdAt.toMillis ? r.createdAt.toMillis() : 0; downloadBlob(await buildPdf(Object.assign({}, r, { createdAtMs: ms })), "Madrasah-Admission-" + r.ref + ".pdf"); b.textContent = t; }
     else {
+      if (b.dataset.a === "rejected") {
+        if (!confirm("Reject and DELETE this application?\n\n" + r.name + (r.admissionNo ? " (" + r.admissionNo + ")" : "") + "\n\nIt will be removed completely and its admission number becomes free again. This cannot be undone. You can still send the parent a message next.")) { b.disabled = false; return; }
+        await deleteDoc(doc(db, "madrasahApplications", r.id)); rows = rows.filter(x => x.id !== r.id); list(); askSend(r, "rejected"); return;
+      }
       const upd = { status: b.dataset.a };
       if (b.dataset.a === "approved" && !r.admissionNo) { upd.admissionNo = nextAdmNo(); }
       await updateDoc(doc(db, "madrasahApplications", r.id), upd); Object.assign(r, upd); list(); askSend(r, b.dataset.a); return;
