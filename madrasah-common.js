@@ -26,8 +26,8 @@ export const GENDERS = [["Male", "ذكر"], ["Female", "أنثى"]];
 // Rules and regulations. h = heading, p = text. [English, Arabic]
 export const RULES = [
   { h: ["Admission", "القبول"],
-    p: ["Children from 4 years old and above may join. The parent or guardian fills the online form truthfully and brings the printed PDF to the madrasah. A place is confirmed only after the madrasah approves the application.",
-        "يُقبل الأطفال من سن أربع سنوات فما فوق. يملأ وليّ الأمر الاستمارة إلكترونيًا بصدق، ويحضر نسخة PDF المطبوعة إلى المدرسة. لا يُؤكَّد المقعد إلا بعد موافقة المدرسة على الطلب."] },
+    p: ["Children from 4 years old and above may join. The parent or guardian fills the online form truthfully. A place is confirmed only after the madrasah approves the application.",
+        "يُقبل الأطفال من سن أربع سنوات فما فوق. يملأ وليّ الأمر الاستمارة إلكترونيًا بصدق. لا يُؤكَّد المقعد إلا بعد موافقة المدرسة على الطلب."] },
   { h: ["Attendance and time", "الحضور والمواعيد"],
     p: ["Students come on time on their class days. If a student will be absent, the parent tells the teacher the reason, on the same day if possible. Repeated absence or lateness without a reason leads to a warning to the parent.",
         "يحضر الطالب في الموعد المحدد في أيام صفه. وإذا تغيّب الطالب فعلى وليّ الأمر إبلاغ المعلم بالسبب في اليوم نفسه إن أمكن. ويؤدي تكرار الغياب أو التأخر بلا عذر إلى إنذار وليّ الأمر."] },
@@ -211,8 +211,8 @@ async function drawForm(d, logo) {
   x.beginPath(); x.moveTo(M, fy + 70); x.lineTo(M + 440, fy + 70); x.moveTo(W - M - 440, fy + 70); x.lineTo(W - M, fy + 70); x.stroke();
   draw(x, "Parent / guardian signature", M, fy + 98, { size: 21, color: MUTE }); draw(x, "توقيع وليّ الأمر", M, fy + 99, { size: 23, color: MUTE, w: 440, align: "right" });
   draw(x, "Madrasah stamp", W - M - 440, fy + 98, { size: 21, color: MUTE }); draw(x, "ختم المدرسة", W - M - 440, fy + 99, { size: 23, color: MUTE, w: 440, align: "right" });
-  draw(x, "Please print this form, sign it and bring it to the madrasah.", M, fy + 138, { size: 21, color: D2, w: W - 2 * M, align: "center" });
-  draw(x, "الرجاء طباعة الاستمارة والتوقيع عليها وإحضارها إلى المدرسة.", M, fy + 168, { size: 23, color: D2, w: W - 2 * M, align: "center" });
+  draw(x, "Madrasah copy. This application was received online.", M, fy + 138, { size: 21, color: D2, w: W - 2 * M, align: "center" });
+  draw(x, "نسخة المدرسة. استُلم هذا الطلب إلكترونيًا.", M, fy + 168, { size: 23, color: D2, w: W - 2 * M, align: "center" });
   return pg;
 }
 
