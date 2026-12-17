@@ -115,9 +115,9 @@ html[dir=rtl] .card h2,html[dir=rtl] .ph{flex-direction:row}
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { collection, getDocs, doc, getDoc, updateDoc, deleteDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { auth, db } from "./firebase-config.js";
-import { esc, buildPdf, downloadBlob, CLASSES } from "./madrasah-common.js";
+import { esc, buildPdf, downloadBlob } from "./madrasah-common.js";
 const $ = id => document.getElementById(id);
-let rows = [], flt = { q: "", st: "all", cls: "all" };
+let rows = [], flt = { q: "", st: "all" };
 onAuthStateChanged(auth, async u => {
   if (!u) { location.href = "staff-7x3k9.html"; return; }
   try { if (!(await getDoc(doc(db, "admins", u.uid))).exists()) throw 0; } catch (e) { $("app").innerHTML = "<p>Only admins can open this page.</p>"; return; }
@@ -130,20 +130,20 @@ async function load() {
 }
 const ST = { new: ["New", "#fff7e0", "#8a5a00"], approved: ["Approved", "#e6f4ec", "#1c7a4d"], waiting: ["Waiting list", "#e8eefc", "#2a4a9a"], rejected: ["Rejected", "#fdecea", "#b3261e"] };
 function shell() {
-  $("app").innerHTML = '<div class="grid3" style="margin-bottom:12px"><div><label>Search</label><input id="q" type="text" placeholder="Name, phone or reference"></div>'
+  $("app").innerHTML = '<div class="grid3" style="margin-bottom:12px;grid-template-columns:2fr 1fr"><div><label>Search</label><input id="q" type="text" placeholder="Name, phone or reference"></div>'
     + '<div><label>Status</label><select id="st"><option value="all">All</option>' + Object.keys(ST).map(k => '<option value="' + k + '">' + ST[k][0] + '</option>').join("") + '</select></div>'
-    + '<div><label>Class</label><select id="cl"><option value="all">All</option>' + CLASSES.map(c => '<option>' + c[0] + '</option>').join("") + '</select></div></div><div id="cnt" class="hint"></div><div id="list"></div>';
-  $("q").oninput = e => { flt.q = e.target.value.toLowerCase(); list(); }; $("st").onchange = e => { flt.st = e.target.value; list(); }; $("cl").onchange = e => { flt.cls = e.target.value; list(); };
+    + '</div><div id="cnt" class="hint"></div><div id="list"></div>';
+  $("q").oninput = e => { flt.q = e.target.value.toLowerCase(); list(); }; $("st").onchange = e => { flt.st = e.target.value; list(); };
 }
 function when(r) { try { const t = r.createdAt && r.createdAt.toMillis ? r.createdAt.toMillis() : 0; return t ? new Date(t).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : ""; } catch (e) { return ""; } }
 function list() {
-  const f = rows.filter(r => (flt.st === "all" || (r.status || "new") === flt.st) && (flt.cls === "all" || r.cls === flt.cls)
+  const f = rows.filter(r => (flt.st === "all" || (r.status || "new") === flt.st)
     && (!flt.q || [r.name, r.pname, r.pphone, r.ref, r.pwhats].join(" ").toLowerCase().includes(flt.q)));
   $("cnt").textContent = f.length + " of " + rows.length + " applications";
   $("list").innerHTML = f.map(r => { const s = ST[r.status || "new"] || ST.new, wa = String(r.pwhats || r.pphone || "").replace(/\D/g, "").replace(/^0/, "234");
     return '<div class="card" style="padding:14px"><div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap"><img alt="" src="' + esc(r.photo || "") + '" style="width:74px;height:92px;object-fit:cover;border-radius:10px;border:2px solid #f0be4d;background:#f4f8f5">'
       + '<div style="flex:1;min-width:200px"><b style="font-size:1.05rem">' + esc(r.name) + '</b> <span class="pill" style="background:' + s[1] + ';color:' + s[2] + '">' + s[0] + '</span>'
-      + '<div class="hint" style="margin:2px 0">' + esc(r.cls) + " &middot; " + esc(r.gender) + " &middot; " + esc(r.age) + " yrs &middot; " + esc(r.sess) + '</div>'
+      + '<div class="hint" style="margin:2px 0">' + esc(r.gender) + " &middot; " + esc(r.age) + " yrs" + '</div>'
       + '<div class="hint" style="margin:2px 0">Parent: ' + esc(r.pname) + " (" + esc(r.rel) + ") &middot; " + esc(r.pphone) + '</div>'
       + '<div class="hint" style="margin:2px 0"><span style="font-family:ui-monospace,monospace">' + esc(r.ref) + "</span> &middot; " + esc(when(r)) + '</div></div></div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
