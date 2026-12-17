@@ -40,11 +40,22 @@ onAuthStateChanged(auth, async u => {
   let ok = false;
   try { ok = (await getDoc(doc(db, "admins", u.uid))).exists(); } catch (e) {}
   if (!ok) return $("app").innerHTML = "<h1>Admin</h1><p>You do not have access to this page.</p>";
-  build(); await loadTeachers(); await loadCourses(); loadPeople(); loadTerms(); loadAnns();
+  build(); madCount(); await loadTeachers(); await loadCourses(); loadPeople(); loadTerms(); loadAnns();
 });
+
+// How many madrasah applications are still new (shown next to the button)
+async function madCount() {
+  try {
+    const n = (await getDocs(query(collection(db, "madrasahApplications"), where("status", "==", "new")))).size;
+    $("mac").textContent = n ? n + " new" : "No new applications";
+  } catch (e) {}
+}
 
 function build() {
   $("app").innerHTML = `<h1>Admin</h1>
+  <div class="cd"><h2>Madrasah applications</h2>
+    <p style="margin-top:0">Admission forms that parents send for the physical madrasah. Open them, download the PDF, and approve or reject.</p>
+    <a href="madrasah-apps-admin.html" style="display:inline-block;font-weight:700;padding:10px 18px;border-radius:10px;background:var(--night);color:#fff;text-decoration:none">Open applications</a> <span id="mac" class="ok"></span></div>
   <div class="cd"><h2>Add coins to a student</h2>
     <label>Student email</label><input id="ce" type="email"><label>Coins to add</label><input id="ca" type="number" min="1">
     <button id="cb" type="button">Add coins</button> <span id="cm"></span></div>
