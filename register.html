@@ -135,6 +135,11 @@ main{margin:0 auto}
       <label>Advanced focus (optional)</label>
       <div class="checks"><label><input type="checkbox" value="Web design"> Web design</label><label><input type="checkbox" value="Programming"> Programming</label><label><input type="checkbox" value="Graphic design"> Graphic design</label></div>
     </div>
+    <div class="box" id="curbox2">
+      <label for="cur">Which currency do you spend in your country? *</label>
+      <select id="cur"><option value="">Select your currency</option></select>
+      <div id="curOtherBox" hidden style="margin-top:8px"><label for="curOther">Write your currency (name and code) *</label><input id="curOther" type="text" maxlength="40"></div>
+    </div>
     <label class="terms"><input id="terms" type="checkbox"> <span>I confirm my details are correct and I agree to the <a href="terms.html">terms</a> and <a href="privacy.html">privacy policy</a>.</span></label>
   </section>
 
@@ -147,11 +152,16 @@ main{margin:0 auto}
 
 <script type="module">
 import { COUNTRIES } from "./countries.js";
+import { optionsHtml, valueFrom, guessCurrency } from "./currencies.js";
 import { createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { auth, db } from "./firebase-config.js";
 
 const $ = id => document.getElementById(id);
+$("cur").innerHTML = optionsHtml();
+$("cur").onchange = () => { $("curOtherBox").hidden = $("cur").value !== "other"; };
+$("country").addEventListener("change", () => { const g = guessCurrency($("country").value); if (g && !$("cur").dataset.touched) { $("cur").value = g; $("curOtherBox").hidden = true; } });
+$("cur").addEventListener("change", () => { $("cur").dataset.touched = "1"; });
 $("country").insertAdjacentHTML("beforeend", COUNTRIES.map(c => `<option>${c}</option>`).join("") + "<option>Other</option>");
 {const g=new URLSearchParams(location.search).get("g");if(g==="Male"||g==="Female")$("gender").value=g}
 const msg = (t, c) => { $("msg").textContent = t; $("msg").className = c || ""; };
@@ -199,6 +209,7 @@ function check(n) {
   if (n === 2 && $("wlevel").value === "SSS 3" && !$("wtrack").value) return "Choose your SSS 3 department.";
   if (n === 3) {
     if (!($("quran").value || $("mlevel").value || $("wlevel").value || $("tlevel").value)) return "Choose at least one section to join (Qur'an and Islamic, Western, or Technology).";
+    if (!valueFrom($("cur").value, $("curOther").value)) return "Choose the currency you spend in your country.";
     if (!$("terms").checked) return "Tick the box to accept the terms.";
   }
   return "";
@@ -259,6 +270,7 @@ $("f").addEventListener("submit", async e => {
       name, email,
       phone: $("phone").value.trim(), gender: $("gender").value, dob: $("dob").value,
       country: $("country").value.trim(), state: $("state").value.trim(),
+      currency: valueFrom($("cur").value, $("curOther").value),
       guardianName: $("gname").value.trim(), guardianPhone: $("gphone").value.trim(),
       madrasah: ($("quran").value || $("mlevel").value) ? { quran: $("quran").value, level: $("mlevel").value, tracks: checked("#mtrackList") } : null,
       western: $("wlevel").value ? { level: $("wlevel").value, track: $("wtrack").value } : null,

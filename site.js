@@ -199,6 +199,7 @@ if(!isPub){
       try{ if((await f.getDoc(f.doc(c.db,"admins",u.uid))).exists())role="admin"; }catch(e){}
       if(role==="student"){try{ if((await f.getDoc(f.doc(c.db,"teachers",u.uid))).exists())role="teacher"; }catch(e){}}
       document.documentElement.setAttribute("data-role",role);
+      if(role==="student"){import("./currency-check.js").catch(()=>{});}
       // Voice welcome: says the person's full name once per sign-in
       try{
         if(sessionStorage.getItem("voiceWelcome")!==u.uid && "speechSynthesis" in window){
