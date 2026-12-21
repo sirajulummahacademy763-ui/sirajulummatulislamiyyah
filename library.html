@@ -442,7 +442,7 @@ if (CL[C]) {
   });
   const act = b => {
     const p = Number(b.price) || 0;
-    if (mine.has(b.id)) return `<a class="btn" href="pdf.html?id=${encodeURIComponent(b.id)}&c=${C}">Open book</a>`;
+    if (mine.has(b.id)) return `<a class="btn" href="book-reader.html?id=${encodeURIComponent(b.id)}&cat=${C}">Open book</a>`;
     return `<button type="button" class="u" data-u="${esc(b.id)}" ${coins < p ? "disabled" : ""}>${coins < p ? "Need " + p + " coins" : "Unlock for " + p + " coins"}</button>`;
   };
   function draw() {
@@ -466,7 +466,7 @@ if (CL[C]) {
       w.update(doc(db, "students", user.uid), { coins: coins - p, lastPurchase: id });
       w.set(doc(db, "enrollments", user.uid + "_" + id), { uid: user.uid, courseId: id, createdAt: serverTimestamp() });
       await w.commit();
-      location.href = "pdf.html?id=" + encodeURIComponent(id) + "&c=" + C;
+      location.href = "book-reader.html?id=" + encodeURIComponent(id) + "&cat=" + C;
     } catch (e) { console.error(e); alert("Could not unlock this book. Refresh and try again. (" + (e.code || e.message) + ")"); }
   }
 }

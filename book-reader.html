@@ -104,8 +104,8 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/f
 import { doc, getDoc, getDocs, collection, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const AR = (()=>{try{return localStorage.getItem("siteLang")==="ar"}catch(e){return false}})();
 const T=(e,a)=>AR?a:e, $=id=>document.getElementById(id);
-const q=new URLSearchParams(location.search), CID=q.get("c")||q.get("id")||"", LID=q.get("l")||"";
-$("bkback").textContent=T("Back","رجوع"); $("bkmsg").textContent=T("Opening your book...","جارٍ فتح الكتاب...");
+const q=new URLSearchParams(location.search), CID=q.get("id")||q.get("c")||"", LID=q.get("l")||"";
+$("bkback").textContent=T("Back","رجوع"); if(q.get("cat")) $("bkback").href="library.html?category="+encodeURIComponent(q.get("cat")); $("bkmsg").textContent=T("Opening your book...","جارٍ فتح الكتاب...");
 $("shieldt").textContent=T("Return to this page to keep reading.","ارجع إلى هذه الصفحة لمتابعة القراءة.");
 function msg(t,err){const m=$("bkmsg");m.style.display="block";m.className=err?"err":"";m.textContent=t}
 /* ---------- protection ---------- */
