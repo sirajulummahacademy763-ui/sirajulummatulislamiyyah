@@ -12,8 +12,13 @@
 import { collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { db } from "./firebase-config.js";
 const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
-const dt = a => a && a.seconds ? new Date(a.seconds * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+const dt = a => a && a.seconds ? new Date(a.seconds * 1000).toLocaleDateString(AR ? "ar" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
 const app = document.getElementById("app");
+const AR = (() => { try { return localStorage.getItem("siteLang") === "ar"; } catch (e) { return false; } })();
+const T = a => (AR && a.titleAr && String(a.titleAr).trim()) ? a.titleAr : a.title;
+const B = a => (AR && a.bodyAr && String(a.bodyAr).trim()) ? a.bodyAr : a.body;
+const isA = a => AR && a.bodyAr && String(a.bodyAr).trim();
+const dir = a => isA(a) ? ' dir="rtl" lang="ar" style="font-family:Amiri,serif;font-size:1.2em;line-height:2"' : "";
 const id = new URLSearchParams(location.search).get("id");
 (async () => {
   if (id) {
@@ -21,10 +26,10 @@ const id = new URLSearchParams(location.search).get("id");
       const d = await getDoc(doc(db, "articles", id));
       if (!d.exists() || d.data().published === false) throw 0;
       const a = d.data();
-      document.title = a.title + " | Sirajul Ummah Islamic Institute";
-      document.getElementById("ttl").textContent = a.title;
-      document.getElementById("sub").textContent = [a.author ? "By " + a.author : "", dt(a.createdAt)].filter(Boolean).join(" · ");
-      app.innerHTML = `<article class="ar-body">${esc(a.body)}</article><p style="text-align:center;margin-top:30px"><a href="knowledge.html">&larr; All articles</a></p>`;
+      document.title = T(a) + " | Sirajul Ummah Islamic Institute";
+      document.getElementById("ttl").textContent = T(a);
+      document.getElementById("sub").textContent = [a.author ? (AR ? "بقلم " : "By ") + a.author : "", dt(a.createdAt)].filter(Boolean).join(" · ");
+      app.innerHTML = `<article class="ar-body"${dir(a)}>${esc(B(a))}</article><p style="text-align:center;margin-top:30px"><a href="knowledge.html">${AR ? "جميع المقالات &rarr;" : "&larr; All articles"}</a></p>`;
     } catch (e) { app.innerHTML = '<p class="empty">This article could not be found. <a href="knowledge.html">See all articles</a>.</p>'; }
     return;
   }
@@ -34,8 +39,8 @@ const id = new URLSearchParams(location.search).get("id");
   list.sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
   if (!list.length) { app.innerHTML = '<p class="empty">The first articles will be published soon, in shaa Allah.</p>'; return; }
   app.innerHTML = '<div class="g3 ar-list">' + list.map(a => {
-    const sn = String(a.body || "").replace(/\s+/g, " ").slice(0, 150);
-    return `<a class="cdp" href="knowledge.html?id=${encodeURIComponent(a.id)}"><h3>${esc(a.title)}</h3><small>${esc([a.author, dt(a.createdAt)].filter(Boolean).join(" · "))}</small><p style="margin:8px 0 0;color:#33403a">${esc(sn)}${String(a.body || "").length > 150 ? "..." : ""}</p></a>`;
+    const bd = String(B(a) || ""); const sn = bd.replace(/\s+/g, " ").slice(0, 150);
+    return `<a class="cdp" href="knowledge.html?id=${encodeURIComponent(a.id)}"><h3${dir(a)}>${esc(T(a))}</h3><small>${esc([a.author, dt(a.createdAt)].filter(Boolean).join(" · "))}</small><p${dir(a)} style="margin:8px 0 0;color:#33403a">${esc(sn)}${bd.length > 150 ? "..." : ""}</p></a>`;
   }).join("") + "</div>";
 })();
 </script>
