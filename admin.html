@@ -183,7 +183,7 @@ async function loadTerms() {
     return `<div class="it"><span><b>${esc(x.name)}</b> · ${esc(x.session)} <small>(${st})</small><br><small>${fdate(x.startDate)} to ${fdate(x.endDate)}</small></span>
       <span><button class="sm" data-me="${x.id}">Change dates</button><button class="sm" data-md="${x.id}">Delete</button></span></div>`;
   }).join("") : "<p>No semesters yet.</p>";
-  $("ml").querySelectorAll("[data-md]").forEach(b => b.onclick = async () => { if (!confirm("Delete this semester?")) return; await deleteDoc(doc(db, "semesters", b.dataset.md)); loadTerms(); });
+  $("ml").querySelectorAll("[data-md]").forEach(b => b.onclick = async () => { if (!confirm("Delete this semester?")) return; await deleteDoc(doc(db, "terms", b.dataset.md)); loadTerms(); });
   $("ml").querySelectorAll("[data-me]").forEach(b => b.onclick = async () => {
     const x = ts.find(k => k.id === b.dataset.me);
     const a = prompt("Begin date (year-month-day, for example 2026-09-14):", x.startDate); if (a === null) return;
