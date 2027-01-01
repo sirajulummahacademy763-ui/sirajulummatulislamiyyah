@@ -6,6 +6,15 @@
   let lang = null;
   try { lang = localStorage.getItem(KEY); } catch (e) {}
   const D = {
+"AI and Machine Learning":"الذكاء الاصطناعي وتعلّم الآلة",
+"Frontend Web Development":"تطوير واجهات الويب (الواجهة الأمامية)",
+"Backend Web Development":"تطوير الواجهة الخلفية للويب",
+"Full Stack Web Development":"تطوير الويب المتكامل (Full Stack)",
+"Graphic Design":"تصميم الجرافيك",
+"UI/UX Design":"تصميم واجهة وتجربة المستخدم",
+"3D Modeling":"النمذجة ثلاثية الأبعاد",
+"Choose the skills you want to learn, or skip this section.":"اختر المهارات التي تريد تعلّمها، أو تخطَّ هذا القسم.",
+"Skills (you can choose more than one)":"المهارات (يمكنك اختيار أكثر من مهارة)",
 "next semester begins":"بداية الفصل الدراسي القادم",
 "In Timetable. The admin sets it for your class, semester by semester.":"في «الجدول الدراسي». تضعه الإدارة لصفك، فصلاً بعد فصل.",
 "Next semester":"الفصل الدراسي القادم",
@@ -1353,16 +1362,4 @@
 ["These terms are governed by the laws of the Federal","تخضع هذه الشروط لقوانين جمهورية نيجيريا الاتحادية.",false],
 ["The rules for using Sirajul Ummah Islamic Institute","قواعد استخدام معهد سراج الأمة الإسلامية: الحسابات والعملات والدورات والامتحانات والشهادات والسلوك.",false]
   ].sort((a, b) => b[0].length - a[0].length);
-  // ---------- translation engine ----------
-  const norm = s => s.replace(/\s+/g, " ").trim();
-  const low = {}, pre = [];
-  Object.keys(D).forEach(k => {
-    low[norm(k).toLowerCase()] = D[k];
-    if (/[ (:]$/.test(k) && k.length > 3) pre.push([k, D[k]]);
-  });
-  pre.sort((a, b) => b[0].length - a[0].length);
-  const RULES = [
-    [/^Pay (\d+) coins$/, (m) => "ادفع " + m[1] + " عملة"],
-    [/^Pending \((\d+)\)$/, (m) => "قيد الانتظار (" + m[1] + ")"],
-    [/^Remaining ([\d,.]+)$/, (m) => "المتبقي " + m[1]],
-    [/^(\d+) (\w+) ago$/, (m) => "منذ " + m[1] + " " + ({ minut
+  // -----
