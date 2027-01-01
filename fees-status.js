@@ -28,7 +28,9 @@ export async function feeStatus(db, uid) {
   if (c.islamic && c.islamic !== "none") { add("arabicClass-" + slug(c.islamic), "Arabic & Islamic - " + c.islamic + " - Class fee"); add("arabicBook-" + slug(c.islamic), "Arabic & Islamic - " + c.islamic + " - Book fee"); }
   if (c.western && c.western !== "none") { add("westernClass-" + slug(c.western), "Western - " + c.western + " - Class fee"); add("westernBook-" + slug(c.western), "Western - " + c.western + " - Book fee"); }
   const q = QURAN[(d.madrasah || {}).quran]; if (q) add(q[0], "Qur'an - " + q[1]);
-  ((d.technology || {}).areas || []).forEach(a => { if (SKILLS[a]) add(SKILLS[a], "Tech - " + a); });
+  const sk = ((d.technology || {}).areas || []).filter(a => SKILLS[a]);
+  if (!sk.length && SKILLS[c.tech]) sk.push(c.tech);             // a skill picked on the "Choose your classes" page
+  sk.forEach(a => add(SKILLS[a], "Tech - " + a));
   const paid = new Set();
   if (pays) pays.forEach(x => { if (x.data().semesterId === fee.semesterId) paid.add(x.data().item); });
   const unpaid = req.filter(r => !paid.has(r.key));
