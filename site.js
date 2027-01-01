@@ -188,6 +188,7 @@ if(!isPub){
     a.onAuthStateChanged(c.auth,async u=>{
       if(!u){try{localStorage.removeItem("siteIn")}catch(x){} if(isHome&&!document.querySelector("header.top.zpub")){let k=0;try{k=sessionStorage.getItem("siteRl")}catch(x){}if(!k){try{sessionStorage.setItem("siteRl","1")}catch(x){}location.reload()}} return;}
       try{localStorage.setItem("siteIn","1")}catch(x){}
+      import("./fees-gate.js").catch(()=>{});
       if(isHome){const h0=document.querySelector("header.top.zpub");if(h0){h0.classList.remove("zpub","open");const z0=h0.querySelector(".zpl");if(z0)z0.remove();const m0=h0.querySelector(".mb");if(m0)m0.innerHTML="\u2630 Menu"}}
       if(isHome){
         const nv0=document.querySelector("header.top nav");
