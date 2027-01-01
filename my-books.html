@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<!-- sec-v1 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://js.paystack.co https://checkout.flutterwave.com https://meet.jit.si https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://open.er-api.com https://www.google.com https://www.recaptcha.net https://*.googleapis.com https://www.gstatic.com https://*.workers.dev https://api.alquran.cloud https://cdn.mp3quran.net https://archive.org https://*.archive.org https://*.flutterwave.com https://api.paystack.co https://meet.jit.si wss://meet.jit.si; frame-src https://www.google.com https://www.recaptcha.net https://www.youtube-nocookie.com https://drive.google.com https://meet.jit.si https://checkout.flutterwave.com https://checkout.paystack.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My books | Sirajul Ummah Islamic Institute</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css"><script src="site.js" defer></script>
+<style>
+body main.page{max-width:860px}
+.sh2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.sh2 .bal{background:var(--night);color:#fff;border-radius:999px;padding:7px 18px;font-weight:700}
+.sh2 .bal b{color:#f0be4d}
+.mb{background:#fff;border:1.5px solid var(--line);border-top:4px solid #f0be4d;border-radius:16px;padding:6px 18px 10px;margin:0 0 18px}
+.mb h2{margin:12px 0 0;font-family:Amiri,serif;color:var(--night)}
+.mb .for{margin:2px 0 6px;color:#4b6358;font-size:.92rem}
+.bk{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 0;border-top:1.5px solid var(--line);flex-wrap:wrap}
+.bk:first-of-type{border-top:0}
+.bk b{display:block}.bk small{color:#4b6358;display:block;margin-top:2px}
+.bk button,.bk a.btn{font:inherit;font-weight:700;padding:10px 18px;border:0;border-radius:10px;background:var(--night);color:#fff;cursor:pointer;text-decoration:none;min-height:44px;display:inline-block}
+.bk a.btn{background:#f0be4d;color:var(--night)}
+.bk button:disabled{opacity:.5;cursor:not-allowed}
+.soon{color:#4b6358;font-style:italic;padding:10px 0}
+.er{color:#b3261e;font-weight:600}
+</style></head><body>
+<main class="page" id="app"><h1>My books</h1><p>Loading your books...</p></main>
+<script type="module">
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { collection, query, where, getDocs, doc, getDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { auth, db } from "./firebase-config.js";
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+const cp = import("./coin-price.js").catch(() => null);   // starts loading now; only used to show dollar prices
+let user, coins = 0, st = {}, books = [], mine = new Set(), cash = {};
+
+onAuthStateChanged(auth, async u => {
+  if (!u) return location.href = "login.html";
+  user = u;
+  try {
+    const [bs, es, s] = await Promise.all([
+      getDocs(query(collection(db, "courses"), where("kind", "==", "book"), where("published", "==", true))),
+      getDocs(query(collection(db, "enrollments"), where("uid", "==", u.uid))),
+      getDoc(doc(db, "students", u.uid))
+    ]);
+    books = bs.docs.map(d => ({ id: d.id, ...d.data() }));
+    mine = new Set(es.docs.map(d => d.data().courseId));
+    st = s.exists() ? s.data() : {}; coins = st.coins || 0;
+  } catch (e) { console.error(e); return $("app").innerHTML = '<h1>My books</h1><p class="er">Could not load your books (' + esc(e.code || e.message) + ').</p>'; }
+  draw();
+  try {
+    const m = await cp; if (!m) return;
+    for (const p of new Set(books.map(b => Number(b.price) || 0))) if (p > 0) cash[p] = await m.priceText(db, u.uid, p);
+    draw();
+  } catch (e) {}
+});
+
+// What each student sees depends on what they chose: a class (Arabic and Islamic, Western) or a skill (Technology).
+function parts() {
+  const c = st.classes || {}, skills = (st.technology || {}).areas || [];
+  return [
+    { sec: "islamic", title: "Arabic and Islamic Studies books", ar: "كتب الدراسات العربية والإسلامية", mine: c.islamic && c.islamic !== "none" ? [c.islamic] : [], what: "class", none: "You have not chosen an Arabic and Islamic class." },
+    { sec: "western", title: "Western Studies books", ar: "كتب الدراسات الغربية", mine: c.western && c.western !== "none" ? [c.western] : [], what: "class", none: "You have not chosen a Western class." },
+    { sec: "tech", title: "Technology skill books", ar: "كتب المهارات التقنية", mine: skills, what: "skill", none: "You have not chosen a tech skill." }
+  ];
+}
+
+function act(b) {
+  const p = Number(b.price) || 0;
+  if (mine.has(b.id)) return `<a class="btn" href="book-reader.html?id=${encodeURIComponent(b.id)}&cat=${b.section}">Open book</a>`;
+  return `<button type="button" data-u="${esc(b.id)}" ${coins < p ? "disabled" : ""}>${coins < p ? "Need " + p + " coins" : "Unlock for " + p + " coins"}</button>`;
+}
+
+function draw() {
+  let h = `<h1>My books</h1><div class="sh2"><span class="bal">Your coins: <b>${coins}</b></span><a href="wallet.html">Buy coins</a></div>`;
+  parts().forEach(pt => {
+    h += `<section class="mb"><h2>${pt.title} <span dir="rtl" lang="ar" style="font-size:.8em">&middot; ${pt.ar}</span></h2>`;
+    if (!pt.mine.length) { h += `<p class="soon">${pt.none} Ask the admin if you need to change this.</p></section>`; return; }
+    pt.mine.forEach(lv => {
+      const bs = books.filter(b => b.section === pt.sec && (b.level === lv || b.level === "All classes")).sort((a, b) => (a.order || 0) - (b.order || 0));
+      h += `<p class="for">For your ${pt.what}: <b>${esc(lv)}</b></p>`;
+      h += bs.length ? bs.map(b => { const p = Number(b.price) || 0; return `<div class="bk"><div><b>${esc(b.title)}</b><small>${p} coins${cash[p] ? " = " + esc(cash[p]) : ""}</small></div>${act(b)}</div>`; }).join("") : '<p class="soon">Book coming soon.</p>';
+    });
+    h += `</section>`;
+  });
+  $("app").innerHTML = h;
+  $("app").querySelectorAll("[data-u]").forEach(b => b.onclick = () => unlock(b.dataset.u, b));
+}
+
+async function unlock(id, btn) {
+  const b = books.find(x => x.id === id), p = Number(b.price) || 0;
+  if (coins < p) return alert("You do not have enough coins.");
+  if (!confirm(`Unlock "${b.title}" for ${p} coins?`)) return;
+  btn.disabled = true; btn.textContent = "Please wait...";
+  try {
+    const w = writeBatch(db);
+    w.update(doc(db, "students", user.uid), { coins: coins - p, lastPurchase: id });
+    w.set(doc(db, "enrollments", user.uid + "_" + id), { uid: user.uid, courseId: id, createdAt: serverTimestamp() });
+    await w.commit();
+    location.href = "book-reader.html?id=" + encodeURIComponent(id) + "&cat=" + b.section;
+  } catch (e) { console.error(e); alert("Could not unlock this book. Refresh and try again. (" + (e.code || e.message) + ")"); btn.disabled = false; }
+}
+</script></body></html>

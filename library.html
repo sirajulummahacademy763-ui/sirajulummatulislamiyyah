@@ -99,14 +99,11 @@ table.bt{width:100%;border-collapse:separate;border-spacing:0;background:#fff;bo
 </style></head><body>
 <main class="page">
 <h1>Digital library</h1>
-<p class="lead">Read, listen and study. More books are being added.</p>
-<div class="tabs"><a href="library.html" data-t="">All sections</a><a href="library.html?category=quran" data-t="quran">Qur'an</a><a href="library.html?category=hadith" data-t="hadith">Hadith</a><a href="library.html?category=islamic" data-t="islamic">Islamic books</a><a href="library.html?category=western" data-t="western">Western books</a><a href="library.html?category=tech" data-t="tech">Technology books</a><a href="library.html?category=free" data-t="free">Free worldwide books</a></div>
+<p class="lead">Read, listen and study. Your class books and skill books are on the <a href="my-books.html">My books</a> page.</p>
+<div class="tabs"><a href="library.html" data-t="">All sections</a><a href="library.html?category=quran" data-t="quran">Qur'an</a><a href="library.html?category=hadith" data-t="hadith">Hadith</a><a href="library.html?category=free" data-t="free">Free worldwide books</a></div>
 <div data-home class="tiles">
 <a class="tile" href="library.html?category=quran"><i dir="rtl" lang="ar">القرآن</i><b>Qur'an</b><span>Read all 114 surahs. Listen to male and female reciters from around the world.</span></a>
 <a class="tile" href="library.html?category=hadith"><i dir="rtl" lang="ar">الحديث</i><b>Hadith</b><span>The major collections, with Arabic and English side by side.</span></a>
-<a class="tile" href="library.html?category=islamic"><i dir="rtl" lang="ar">الكتب</i><b>Arabic and Islamic books</b><span>One book for each class, from Rawdatul Atfal to Thanawi.</span></a>
-<a class="tile" href="library.html?category=western"><i dir="rtl" lang="ar">الغربية</i><b>Western books</b><span>One book for each class, from KG to SSS 3.</span></a>
-<a class="tile" href="library.html?category=tech"><i dir="rtl" lang="ar">التقنية</i><b>Technology books</b><span>One book for each stage, from Beginner to Advanced.</span></a>
 <a class="tile" href="library.html?category=free"><i dir="rtl" lang="ar">مجاني</i><b>Free worldwide books</b><span>Thousands of free books on every subject.</span></a>
 </div>
 
@@ -148,9 +145,6 @@ table.bt{width:100%;border-collapse:separate;border-spacing:0;background:#fff;bo
 <div id="herr" role="alert"></div>
 <div id="hout"><p>Loading...</p></div>
 </div>
-<div data-cat="islamic"><h2>Arabic and Islamic books <span dir="rtl" lang="ar">· الكتب العربية والإسلامية</span></h2><p class="lead">One book for each class, from Rawdatul Atfal to Thanawi. Unlock each book once, then read it as often as you like.</p><div id="shelf-islamic"><p>Loading...</p></div></div>
-<div data-cat="western"><h2>Western books <span dir="rtl" lang="ar">· الكتب الغربية</span></h2><p class="lead">One book for each class, from KG to SSS 3. Unlock each book once, then read it as often as you like.</p><div id="shelf-western"><p>Loading...</p></div></div>
-<div data-cat="tech"><h2>Technology books <span dir="rtl" lang="ar">· كتب التقنية</span></h2><p class="lead">One book for each stage, from Beginner to Advanced. Unlock each book once, then read it as often as you like.</p><div id="shelf-tech"><p>Loading...</p></div></div>
 <div data-cat="free"><h2>Free worldwide books</h2><p class="lead">Thousands of free books on Islam, Arabic, school subjects and technology. Everything here is free to read.</p><div id="cat-free"></div></div>
 </main>
 <div class="pl" data-cat="quran">
@@ -411,65 +405,6 @@ more.onclick=()=>load(false);
 let tm;inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{q=inp.value.trim();load(true)},500)};
 chipsDraw();load(true);
 })();
-</script>
-<script type="module">
-import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { collection, query, where, getDocs, doc, getDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { auth, db } from "./firebase-config.js";
-const C = new URLSearchParams(location.search).get("category");
-const CL = {
-  islamic: [["Rawdatul Atfal 1", "روضة الأطفال الأولى"], ["Rawdatul Atfal 2", "روضة الأطفال الثانية"], ["Ibtidai 1", "الابتدائي الأول"], ["Ibtidai 2", "الابتدائي الثاني"], ["Ibtidai 3", "الابتدائي الثالث"], ["I'dadi 1", "الإعدادي الأول"], ["I'dadi 2", "الإعدادي الثاني"], ["I'dadi 3", "الإعدادي الثالث"], ["Thanawi 1", "الثانوي الأول"], ["Thanawi 2", "الثانوي الثاني"], ["Thanawi 3", "الثانوي الثالث"]],
-  western: [["Kindergarten (KG)"], ...[1,2,3,4,5,6].map(n => ["Primary " + n]), ...[1,2,3].map(n => ["JSS " + n]), ...[1,2,3].map(n => ["SSS " + n])],
-  tech: [["Beginner"], ["Intermediate"], ["Advanced"]]
-};
-if (CL[C]) {
-  const box = document.getElementById("shelf-" + C);
-  const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
-  let user, coins = 0, books = [], mine = new Set();
-  onAuthStateChanged(auth, async u => {
-    if (!u) return; user = u;
-    try {
-      const [bs, es, st] = await Promise.all([
-        getDocs(query(collection(db, "courses"), where("kind", "==", "book"), where("published", "==", true))),
-        getDocs(query(collection(db, "enrollments"), where("uid", "==", u.uid))),
-        getDoc(doc(db, "students", u.uid))
-      ]);
-      books = bs.docs.map(d => ({ id: d.id, ...d.data() })).filter(b => b.section === C);
-      mine = new Set(es.docs.map(d => d.data().courseId));
-      coins = st.exists() ? (st.data().coins || 0) : 0;
-      draw();
-    } catch (e) { console.error(e); box.innerHTML = `<p>Could not load the books (${esc(e.code || e.message)}).</p>`; }
-  });
-  const act = b => {
-    const p = Number(b.price) || 0;
-    if (mine.has(b.id)) return `<a class="btn" href="book-reader.html?id=${encodeURIComponent(b.id)}&cat=${C}">Open book</a>`;
-    return `<button type="button" class="u" data-u="${esc(b.id)}" ${coins < p ? "disabled" : ""}>${coins < p ? "Need " + p + " coins" : "Unlock for " + p + " coins"}</button>`;
-  };
-  function draw() {
-    const rows = CL[C].map(([name, ar]) => {
-      const bs = books.filter(b => b.level === name).sort((a, b) => (a.order || 0) - (b.order || 0));
-      const cl = `<td class="cl">${esc(name)}${ar ? ` <span dir="rtl" lang="ar">· ${ar}</span>` : ""}</td>`;
-      if (!bs.length) return `<tr>${cl}<td class="soon" colspan="3">Book coming soon</td></tr>`;
-      return bs.map((b, i) => `<tr>${i ? "<td></td>" : cl}<td><b>${esc(b.title)}</b></td><td>${Number(b.price) || 0} coins</td><td>${act(b)}</td></tr>`).join("");
-    }).join("");
-    box.innerHTML = `<div class="sh2"><span class="bal">Your coins: <b>${coins}</b></span><a href="wallet.html">Buy coins</a></div>
-      <table class="bt"><thead><tr><th>Class</th><th>Book</th><th>Price</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
-    box.querySelectorAll("[data-u]").forEach(b => b.onclick = () => unlock(b.dataset.u, b));
-  }
-  async function unlock(id, btn) {
-    const b = books.find(x => x.id === id), p = Number(b.price) || 0;
-    if (coins < p) return alert("You do not have enough coins.");
-    if (!confirm(`Unlock "${b.title}" for ${p} coins?`)) return;
-    btn.disabled = true; btn.textContent = "Please wait...";
-    try {
-      const w = writeBatch(db);
-      w.update(doc(db, "students", user.uid), { coins: coins - p, lastPurchase: id });
-      w.set(doc(db, "enrollments", user.uid + "_" + id), { uid: user.uid, courseId: id, createdAt: serverTimestamp() });
-      await w.commit();
-      location.href = "book-reader.html?id=" + encodeURIComponent(id) + "&cat=" + C;
-    } catch (e) { console.error(e); alert("Could not unlock this book. Refresh and try again. (" + (e.code || e.message) + ")"); }
-  }
-}
 </script>
 <script type="module">import "./books-filter.js";</script>
 </body></html>

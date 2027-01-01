@@ -93,7 +93,7 @@ main{max-width:940px;padding:14px 12px 60px;margin:0 auto}
 
 <div id="shield"><div id="shieldt">Return to this page to keep reading.</div></div>
 <main id="bkroot">
- <div class="bkbar"><h1 id="bkt">Book</h1><span id="bkwho"></span><a href="library.html" id="bkback">Back</a></div>
+ <div class="bkbar"><h1 id="bkt">Book</h1><span id="bkwho"></span><a href="my-books.html" id="bkback">Back</a></div>
  <div id="bkmsg">Opening your book...</div>
  <div id="bkpages" oncontextmenu="return false"></div>
 </main>
@@ -105,7 +105,7 @@ import { doc, getDoc, getDocs, collection, query, orderBy } from "https://www.gs
 const AR = (()=>{try{return localStorage.getItem("siteLang")==="ar"}catch(e){return false}})();
 const T=(e,a)=>AR?a:e, $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search), CID=q.get("id")||q.get("c")||"", LID=q.get("l")||"";
-$("bkback").textContent=T("Back","رجوع"); if(q.get("cat")) $("bkback").href="library.html?category="+encodeURIComponent(q.get("cat")); $("bkmsg").textContent=T("Opening your book...","جارٍ فتح الكتاب...");
+$("bkback").textContent=T("Back","رجوع");  $("bkmsg").textContent=T("Opening your book...","جارٍ فتح الكتاب...");
 $("shieldt").textContent=T("Return to this page to keep reading.","ارجع إلى هذه الصفحة لمتابعة القراءة.");
 function msg(t,err){const m=$("bkmsg");m.style.display="block";m.className=err?"err":"";m.textContent=t}
 /* ---------- protection ---------- */
