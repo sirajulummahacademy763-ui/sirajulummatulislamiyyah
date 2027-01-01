@@ -128,10 +128,10 @@ main{margin:0 auto}
 
   <section class="step">
     <h2>Technology <span dir="rtl" lang="ar" style="font-family:Amiri,serif">· التقنية</span></h2>
-    <p class="hint">Choose the skills you want to learn, or skip this section.</p>
+    <p class="hint">Choose the one skill you want to learn, or skip this section.</p>
     <div class="box" id="tskills">
-      <label>Skills (you can choose more than one)</label>
-      <div class="checks"><label><input type="checkbox" value="AI and Machine Learning"> AI and Machine Learning</label><label><input type="checkbox" value="Frontend Web Development"> Frontend Web Development</label><label><input type="checkbox" value="Backend Web Development"> Backend Web Development</label><label><input type="checkbox" value="Full Stack Web Development"> Full Stack Web Development</label><label><input type="checkbox" value="Graphic Design"> Graphic Design</label><label><input type="checkbox" value="UI/UX Design"> UI/UX Design</label><label><input type="checkbox" value="3D Modeling"> 3D Modeling</label></div>
+      <label>Skill (choose one)</label>
+      <div class="checks"><label><input type="radio" name="tskill" value="" checked> Not joining</label><label><input type="radio" name="tskill" value="AI and Machine Learning"> AI and Machine Learning</label><label><input type="radio" name="tskill" value="Frontend Web Development"> Frontend Web Development</label><label><input type="radio" name="tskill" value="Backend Web Development"> Backend Web Development</label><label><input type="radio" name="tskill" value="Full Stack Web Development"> Full Stack Web Development</label><label><input type="radio" name="tskill" value="Graphic Design"> Graphic Design</label><label><input type="radio" name="tskill" value="UI/UX Design"> UI/UX Design</label><label><input type="radio" name="tskill" value="3D Modeling"> 3D Modeling</label></div>
     </div>
     <div class="box" id="curbox2">
       <label for="cur">Which currency do you spend in your country? *</label>
@@ -205,7 +205,7 @@ function check(n) {
   if (n === 1 && $("mlevel").value === THAN && !checked("#mtrackList").length) return "Choose at least one Thanawi subject group.";
   if (n === 2 && $("wlevel").value === "SSS 3" && !$("wtrack").value) return "Choose your SSS 3 department.";
   if (n === 3) {
-    if (!($("quran").value || $("mlevel").value || $("wlevel").value || checked("#tskills").length)) return "Choose at least one section to join (Qur'an and Islamic, Western, or Technology).";
+    if (!($("quran").value || $("mlevel").value || $("wlevel").value || checked("#tskills").filter(Boolean).length)) return "Choose at least one section to join (Qur'an and Islamic, Western, or Technology).";
     if (!valueFrom($("cur").value, $("curOther").value)) return "Choose the currency you spend in your country.";
     if (!$("terms").checked) return "Tick the box to accept the terms.";
   }
@@ -271,7 +271,7 @@ $("f").addEventListener("submit", async e => {
       guardianName: $("gname").value.trim(), guardianPhone: $("gphone").value.trim(),
       madrasah: ($("quran").value || $("mlevel").value) ? { quran: $("quran").value, level: $("mlevel").value, tracks: checked("#mtrackList") } : null,
       western: $("wlevel").value ? { level: $("wlevel").value, track: $("wtrack").value } : null,
-      technology: checked("#tskills").length ? { level: "Skills", areas: checked("#tskills") } : null,
+      technology: checked("#tskills").filter(Boolean).length ? { level: "Skills", areas: checked("#tskills").filter(Boolean) } : null,
       coins: 0,
       createdAt: serverTimestamp()
     });
