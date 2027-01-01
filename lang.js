@@ -6,6 +6,8 @@
   let lang = null;
   try { lang = localStorage.getItem(KEY); } catch (e) {}
   const D = {
+"Choose the one skill you want to learn, or skip this section.":"اختر المهارة الواحدة التي تريد تعلّمها، أو تخطَّ هذا القسم.",
+"Skill (choose one)":"المهارة (اختر واحدة)",
 "AI and Machine Learning":"الذكاء الاصطناعي وتعلّم الآلة",
 "Frontend Web Development":"تطوير واجهات الويب (الواجهة الأمامية)",
 "Backend Web Development":"تطوير الواجهة الخلفية للويب",
@@ -1360,6 +1362,4 @@
 ["How we handle your information is explained in our","تُشرح كيفية تعاملنا مع معلوماتك في",false],
 ["We may update these terms and our courses","قد نحدّث هذه الشروط ودوراتنا من وقت لآخر. ويبيّن التاريخ في الأعلى آخر مرة تغيّرت فيها. وإن واصلت استخدام الموقع بعد التغيير فإنك تقبل الشروط الجديدة.",false],
 ["These terms are governed by the laws of the Federal","تخضع هذه الشروط لقوانين جمهورية نيجيريا الاتحادية.",false],
-["The rules for using Sirajul Ummah Islamic Institute","قواعد استخدام معهد سراج الأمة الإسلامية: الحسابات والعملات والدورات والامتحانات والشهادات والسلوك.",false]
-  ].sort((a, b) => b[0].length - a[0].length);
-  // -----
+["The rules for using Sirajul Ummah Islamic Inst
