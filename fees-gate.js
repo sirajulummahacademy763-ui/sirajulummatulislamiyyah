@@ -3,7 +3,7 @@
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { auth, db } from "./firebase-config.js";
-import { feeStatus } from "./fees-status.js";
+import { feeStatus, cachedStatus } from "./fees-status.js";
 
 const PAGES = ["classroom.html", "quran-classroom.html", "lectures.html", "courses.html"];
 const page = location.pathname.split("/").pop() || "index.html";
@@ -14,8 +14,11 @@ const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, m => ({ "&": "&am
 if (PAGES.includes(page)) onAuthStateChanged(auth, async u => {
   if (!u || document.getElementById("feegate")) return;
   try {
-    for (const c of ["admins", "teachers"]) { try { if ((await getDoc(doc(db, c, u.uid))).exists()) return; } catch (e) {} }
-    const s = await feeStatus(db, u.uid);
+    const cs = cachedStatus(u.uid);
+    if (cs && cs.ok) return;                       // paid a moment ago: let them straight in
+    const isStaff = async c => { try { return (await getDoc(doc(db, c, u.uid))).exists(); } catch (e) { return false; } };
+    const [a, tc, s] = await Promise.all([isStaff("admins"), isStaff("teachers"), feeStatus(db, u.uid)]);
+    if (a || tc) return;
     if (!s || s.ok) return;
     const st = document.createElement("style");
     st.textContent = "#feegate{position:fixed;inset:0;z-index:2147483000;background:rgba(5,30,22,.96);display:grid;place-items:center;padding:16px;overflow:auto}#fgbox{background:#fff;color:#12251d;border-radius:18px;max-width:460px;width:100%;padding:24px 20px;border-top:6px solid #f0be4d;font-family:Figtree,system-ui,sans-serif}#fgbox h2{margin:0 0 8px;color:#0a3f31;font-family:Amiri,serif;font-size:1.5rem}#fgbox ul{margin:10px 0;padding-left:20px}#fgbox a.b{display:block;text-align:center;font-weight:800;padding:13px;border-radius:12px;background:#f0be4d;color:#0a3f31;text-decoration:none;margin-top:14px}#fgbox a.s{display:block;text-align:center;margin-top:10px;color:#0a3f31;font-weight:700}";
