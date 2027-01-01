@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://js.paystack.co https://checkout.flutterwave.com https://meet.jit.si https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://open.er-api.com https://www.google.com https://www.recaptcha.net https://*.googleapis.com https://www.gstatic.com https://*.workers.dev https://api.alquran.cloud https://cdn.mp3quran.net https://archive.org https://*.archive.org https://*.flutterwave.com https://api.paystack.co https://meet.jit.si wss://meet.jit.si; frame-src https://www.google.com https://www.recaptcha.net https://www.youtube-nocookie.com https://drive.google.com https://meet.jit.si https://checkout.flutterwave.com https://checkout.paystack.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semester fees | Sirajul Ummah Islamic Institute</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css"><script src="site.js" defer></script>
+<style>
+.fa{max-width:820px}
+.fa h2{margin:26px 0 6px}
+.fa label{display:block;font-weight:700;margin:12px 0 4px}
+.fa input{width:100%;box-sizing:border-box;font:inherit;padding:11px 12px;border:1.5px solid var(--line,#cfe0d6);border-radius:10px;background:#fff;color:inherit}
+.fa .g{border:1.5px solid var(--line,#cfe0d6);border-radius:14px;padding:6px 16px 14px;margin-top:14px;background:#fff}
+.fa .g h3{margin:12px 0 0;color:#0a3f31}
+.fa .g input{max-width:220px}
+.fa button.p{font:inherit;font-weight:800;padding:12px 22px;border-radius:10px;border:0;background:#f0be4d;color:#0b3a2b;cursor:pointer;min-height:46px;margin-top:18px}
+.fa .ok{color:#17623a;font-weight:700}.fa .er{color:#b3261e;font-weight:700}
+.fa .hint{color:#4b5a53;font-size:.9rem;margin:4px 0 0}
+.fa table{width:100%;border-collapse:collapse;margin-top:8px}.fa td,.fa th{padding:9px 6px;border-top:1.5px solid var(--line,#cfe0d6);text-align:left;font-size:.95rem}
+.fa .tot{font-weight:800;color:#0a3f31}
+</style></head><body>
+<main class="page fa" id="app"><h1>Semester fees</h1><p>Loading...</p></main>
+<script type="module">
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { collection, query, where, getDocs, getDoc, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { auth, db } from "./firebase-config.js";
+import { usdPerCoin, getRates, money } from "./coin-price.js";
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+const GROUPS = [
+  { g: "Arabic & Islamic Studies", items: [["arabicClass", "Class fee"], ["arabicBook", "Book fee"]] },
+  { g: "Western Studies", items: [["westernClass", "Class fee"], ["westernBook", "Book fee"]] },
+  { g: "Qur'an", items: [["quranMurojah", "Murojah with Ijazah"], ["quranMemorization", "Memorization with Tajweed"], ["quranReading", "Reading"]] },
+  { g: "Tech Skills", items: [["tech", "Tech skills fee"]] }
+];
+const LABEL = {}; GROUPS.forEach(g => g.items.forEach(([k, l]) => LABEL[k] = g.g + " - " + l));
+const slug = s => String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+
+onAuthStateChanged(auth, async u => {
+  if (!u) return $("app").innerHTML = '<h1>Semester fees</h1><p>Please <a href="login.html">log in</a> first.</p>';
+  let ok = false;
+  try { ok = (await getDoc(doc(db, "admins", u.uid))).exists(); } catch (e) {}
+  if (!ok) return $("app").innerHTML = '<h1>Semester fees</h1><p>This page is for the admin only.</p>';
+  let cur = {};
+  cur._cp = await usdPerCoin(db);
+  try { const s = await getDoc(doc(db, "fees", "current")); if (s.exists()) cur = s.data(); } catch (e) {}
+  draw(cur);
+  paid(cur);
+});
+
+function draw(cur) {
+  const it = cur.items || {};
+  let h = `<h1>Semester fees<small style="display:block;font:500 .5em Figtree,sans-serif;color:#4b5a53">Set what students pay each semester. They pay with their coins.</small></h1>
+  <div class="g"><h3>Price of one coin</h3><label for="cp">1 coin = how many US dollars?</label><input id="cp" type="number" min="0.01" step="0.01" inputmode="decimal" value="${esc(cur._cp || 1)}">
+  <p class="hint">Write the dollar amount only. The website changes every price (wallet, fees, books) to match, and shows each student's own currency at today's dollar rate.</p>
+  <button class="p" type="button" id="cpb">Save coin price</button> <span id="cpm"></span><p class="hint" id="cpx"></p></div>
+  <form id="fm"><label for="sem">Semester name</label><input id="sem" type="text" required value="${esc(cur.semester || "")}" placeholder="For example: First Semester 2027">
+  <p class="hint">When you start a NEW semester, change this name. Students will then be able to pay the new fees again. Keep the same name to only change prices.</p>`;
+  GROUPS.forEach(g => {
+    h += `<div class="g"><h3>${g.g}</h3>`;
+    g.items.forEach(([k, l]) => h += `<label for="f_${k}">${l} (coins)</label><input id="f_${k}" type="number" min="0" step="1" inputmode="numeric" value="${it[k] ? esc(it[k]) : ""}" placeholder="Leave empty if not offered">`);
+    h += `</div>`;
+  });
+  h += `<button class="p" type="submit">Save fees</button> <span id="mm"></span></form>
+  <h2>Payments this semester</h2><div id="pay"><p class="hint">Loading...</p></div>`;
+  $("app").innerHTML = h;
+  getRates().then(r => { if (r && r.NGN && $("cpx")) $("cpx").textContent = "Today: $1 = " + money(r.NGN, "NGN") + ". So 1 coin = " + money(Number($("cp").value) * r.NGN, "NGN") + " for a student paying in naira."; });
+  $("cpb").onclick = async () => {
+    const v = Number($("cp").value);
+    if (!(v > 0)) { $("cpm").className = "er"; return $("cpm").textContent = "Write a number above 0."; }
+    try { await setDoc(doc(db, "fees", "coin"), { usdPerCoin: v, updatedAt: serverTimestamp() }); $("cpm").className = "ok"; $("cpm").textContent = "Saved."; }
+    catch (err) { $("cpm").className = "er"; $("cpm").textContent = "Could not save: " + (err.code || err.message); }
+  };
+  $("fm").onsubmit = async e => {
+    e.preventDefault();
+    const sem = $("sem").value.trim(), sid = slug(sem);
+    if (!sid) { $("mm").className = "er"; return $("mm").textContent = "Write the semester name."; }
+    const items = {};
+    GROUPS.forEach(g => g.items.forEach(([k]) => { const n = Math.floor(Number($("f_" + k).value)); if (n > 0) items[k] = n; }));
+    if (!Object.keys(items).length) { $("mm").className = "er"; return $("mm").textContent = "Set at least one fee."; }
+    try {
+      await setDoc(doc(db, "fees", "current"), { semester: sem, semesterId: sid, items, updatedAt: serverTimestamp() });
+      $("mm").className = "ok"; $("mm").textContent = "Saved.";
+      paid({ semesterId: sid });
+    } catch (err) { $("mm").className = "er"; $("mm").textContent = "Could not save: " + (err.code || err.message); }
+  };
+}
+
+async function paid(cur) {
+  const box = $("pay"); if (!box) return;
+  if (!cur.semesterId) return box.innerHTML = '<p class="hint">Save the fees first.</p>';
+  try {
+    const rs = (await getDocs(query(collection(db, "feePayments"), where("semesterId", "==", cur.semesterId)))).docs.map(d => d.data());
+    if (!rs.length) return box.innerHTML = '<p class="hint">No payments yet.</p>';
+    const by = {}; let all = 0;
+    rs.forEach(r => { by[r.item] = by[r.item] || { n: 0, c: 0 }; by[r.item].n++; by[r.item].c += r.amount; all += r.amount; });
+    let h = `<table><tr><th>Fee</th><th>Students</th><th>Coins</th></tr>` + Object.entries(by).map(([k, v]) => `<tr><td>${esc(LABEL[k] || k)}</td><td>${v.n}</td><td>${v.c}</td></tr>`).join("") + `<tr class="tot"><td>Total</td><td>${rs.length}</td><td>${all}</td></tr></table>`;
+    rs.sort((a, b) => (b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0) - (a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0));
+    h += `<h3 style="margin-top:22px">Who paid</h3><table><tr><th>Student</th><th>Fee</th><th>Coins</th></tr>` + rs.map(r => `<tr><td>${esc(r.name || "")}</td><td>${esc(LABEL[r.item] || r.item)}</td><td>${r.amount}</td></tr>`).join("") + `</table>`;
+    box.innerHTML = h;
+  } catch (e) { box.innerHTML = '<p class="er">Could not load payments: ' + esc(e.code || e.message) + '</p>'; }
+}
+</script></body></html>

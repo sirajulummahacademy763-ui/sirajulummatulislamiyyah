@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://js.paystack.co https://checkout.flutterwave.com https://meet.jit.si https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://open.er-api.com https://www.google.com https://www.recaptcha.net https://*.googleapis.com https://www.gstatic.com https://*.workers.dev https://api.alquran.cloud https://cdn.mp3quran.net https://archive.org https://*.archive.org https://*.flutterwave.com https://api.paystack.co https://meet.jit.si wss://meet.jit.si; frame-src https://www.google.com https://www.recaptcha.net https://www.youtube-nocookie.com https://drive.google.com https://meet.jit.si https://checkout.flutterwave.com https://checkout.paystack.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fees | Sirajul Ummah Islamic Institute</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css"><script src="site.js" defer></script>
+<style>
+.fs{max-width:760px}
+.fs .bal{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:#0a3f31;color:#fff;border-radius:14px;padding:14px 18px;margin:10px 0 18px}
+.fs .bal a{color:#f0be4d;font-weight:800}
+.fs .g{border:1.5px solid var(--line,#cfe0d6);border-radius:14px;padding:6px 16px 8px;margin-top:14px;background:#fff}
+.fs .g h3{margin:12px 0 4px;color:#0a3f31}
+.fs .r{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 0;border-top:1.5px solid var(--line,#cfe0d6)}
+.fs .r:first-of-type{border-top:0}
+.fs button{font:inherit;font-weight:800;padding:10px 18px;border-radius:10px;border:0;background:#f0be4d;color:#0b3a2b;cursor:pointer;min-height:44px}
+.fs button:disabled{background:#e4e9e6;color:#5d6b64;cursor:not-allowed}
+.fs .done{color:#17623a;font-weight:800}
+.fs .er{color:#b3261e;font-weight:700}.fs .ok{color:#17623a;font-weight:700}
+.fs .hint{color:#4b5a53;font-size:.9rem}
+</style></head><body>
+<main class="page fs" id="app"><h1>Fees</h1><p>Loading...</p></main>
+<script type="module">
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { collection, query, where, getDocs, getDoc, doc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { auth, db } from "./firebase-config.js";
+import { priceText } from "./coin-price.js";
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+const GROUPS = [
+  { g: "Arabic & Islamic Studies", items: [["arabicClass", "Class fee"], ["arabicBook", "Book fee"]] },
+  { g: "Western Studies", items: [["westernClass", "Class fee"], ["westernBook", "Book fee"]] },
+  { g: "Qur'an", items: [["quranMurojah", "Murojah with Ijazah"], ["quranMemorization", "Memorization with Tajweed"], ["quranReading", "Reading"]] },
+  { g: "Tech Skills", items: [["tech", "Tech skills fee"]] }
+];
+let user, fee = null, coins = 0, name = "", mine = new Set(), msg = "", bad = false, cash = {};
+
+onAuthStateChanged(auth, async u => {
+  if (!u) return $("app").innerHTML = '<h1>Fees</h1><p>Please <a href="login.html">log in</a> first.</p>';
+  user = u; await load(); draw();
+});
+
+async function load() {
+  try {
+    const s = await getDoc(doc(db, "fees", "current")); fee = s.exists() ? s.data() : null;
+    const st = await getDoc(doc(db, "students", user.uid));
+    if (st.exists()) { coins = st.data().coins || 0; name = st.data().name || ""; }
+    mine = new Set();
+    if (fee) for (const v of new Set(Object.values(fee.items || {}))) cash[v] = await priceText(db, user.uid, v);
+    if (fee) (await getDocs(query(collection(db, "feePayments"), where("uid", "==", user.uid), where("semesterId", "==", fee.semesterId)))).forEach(d => mine.add(d.data().item));
+  } catch (e) { msg = "Could not load: " + (e.code || e.message); bad = true; }
+}
+
+function draw() {
+  if (!fee) return $("app").innerHTML = `<h1>Fees</h1><p class="${bad ? "er" : "hint"}">${esc(msg || "The fees for this semester have not been set yet. Please check again soon.")}</p>`;
+  const it = fee.items || {};
+  let h = `<h1>Fees<small style="display:block;font:500 .5em Figtree,sans-serif;color:#4b5a53">${esc(fee.semester)}</small></h1>
+  <div class="bal"><span>Your coins: <b>${coins}</b></span><a href="wallet.html">Buy coins</a></div><p id="mm" class="${bad ? "er" : "ok"}">${esc(msg)}</p>`;
+  GROUPS.forEach(g => {
+    const rows = g.items.filter(([k]) => it[k] > 0);
+    if (!rows.length) return;
+    h += `<div class="g"><h3>${g.g}</h3>` + rows.map(([k, l]) => {
+      const p = it[k];
+      return `<div class="r"><span><b>${l}</b><br><span class="hint">${p} coins = ${esc(cash[p] || "")}</span></span>` +
+        (mine.has(k) ? '<span class="done">Paid &#10003;</span>' : `<button type="button" data-k="${k}" ${coins < p ? "disabled" : ""}>${coins < p ? "Need " + p + " coins" : "Pay " + p + " coins"}</button>`) + `</div>`;
+    }).join("") + `</div>`;
+  });
+  $("app").innerHTML = h;
+  $("app").querySelectorAll("[data-k]").forEach(b => b.onclick = () => pay(b.dataset.k, b));
+}
+
+async function pay(k, btn) {
+  const p = (fee.items || {})[k], lab = (GROUPS.find(g => g.items.some(i => i[0] === k)) || {}).g + " - " + (GROUPS.flatMap(g => g.items).find(i => i[0] === k) || [])[1];
+  if (!(p > 0)) return;
+  if (coins < p) return alert("You do not have enough coins.");
+  if (!confirm(`Pay ${p} coins for ${lab} (${fee.semester})?`)) return;
+  btn.disabled = true;
+  const key = fee.semesterId + "_" + k;
+  try {
+    const w = writeBatch(db);
+    w.update(doc(db, "students", user.uid), { coins: coins - p, lastFee: key });
+    w.set(doc(db, "feePayments", user.uid + "_" + key), { uid: user.uid, name, item: k, label: lab, semester: fee.semester, semesterId: fee.semesterId, amount: p, createdAt: serverTimestamp() });
+    await w.commit();
+    msg = "Payment received. Thank you."; bad = false;
+  } catch (e) { msg = "Payment did not go through (" + (e.code || e.message) + "). Your coins were not taken."; bad = true; }
+  await load(); draw();
+}
+</script></body></html>
