@@ -21,7 +21,12 @@ onAuthStateChanged(auth, async u => {
     const q = String((s.madrasah || {}).quran || "").trim();
     const badQ = q && !QURAN.includes(q);
     const areas = ((s.technology || {}).areas || []).filter(Boolean);
-    const badT = areas.length > 1;
+    const tech = s.technology || null;
+    const oldLevel = tech && tech.level && tech.level !== "Skills";
+    const validSkill = areas.length === 1 && SKILLS.includes(areas[0]);
+    const classSkill = s.classes && SKILLS.includes(s.classes.tech);
+    // more than one skill, or an old skill name we no longer offer, or an old level with no skill at all
+    const badT = !!tech && !validSkill && (areas.length > 0 || (oldLevel && !classSkill));
     if (!badQ && !badT) { try { sessionStorage.setItem(key, "1"); } catch (e) {} return; }
 
     // offer only what the student had chosen before (or all of them if we cannot tell)
