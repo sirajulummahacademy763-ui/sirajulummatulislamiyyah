@@ -1,4 +1,4 @@
-// Shows the current term and the latest notices to every logged-in student
+// Shows the current semester and the latest notices to every logged-in student
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { auth, db } from "./firebase-config.js";
@@ -14,7 +14,7 @@ const toDate = s => { const [y, m, d] = String(s).split("-").map(Number); return
 const fd = s => toDate(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
-// Countdown card: how long until the next term begins (shown on the student's class pages while no term is running)
+// Countdown card: how long until the next semester begins (shown on the student's class pages while no semester is running)
 async function termCountdown(u) {
   if (!COUNT_PAGES.includes(page) || document.getElementById("tcd")) return;
   let terms = [];
@@ -31,7 +31,7 @@ async function termCountdown(u) {
   st.textContent = ".tcd{background:linear-gradient(160deg,var(--night,#072f25),var(--deep,#0a4535));color:#f2faf5;border:2px solid #f0be4d;border-radius:16px;padding:18px 14px;margin:0 0 18px;text-align:center}.tcd .tt{font-weight:700;font-size:1.05rem;letter-spacing:.02em}.tcd .tt b{color:#ffe9a6}.tcd .rw{display:flex;justify-content:center;align-items:flex-start;gap:6px;margin:12px 0 8px}.tcd .bx{min-width:62px}.tcd .bx b{display:block;font-size:2.4rem;line-height:1.1;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}.tcd .bx span{font-size:.68rem;letter-spacing:.12em;color:#cfe8dc}.tcd .sp{font-size:2rem;font-weight:800;color:#f0be4d;line-height:1.15}.tcd p{margin:6px auto 0;max-width:560px;line-height:1.6;font-size:.95rem;color:#e3f2ea}.tcd p b{color:#fff}@media(max-width:420px){.tcd .bx{min-width:52px}.tcd .bx b{font-size:2rem}}";
   document.head.appendChild(st);
   const box = document.createElement("div"); box.id = "tcd"; box.className = "tcd";
-  box.innerHTML = '<div class="tt">' + esc(next.name || "Next term") + " " + esc(next.session || "") + ' begins on <b>' + esc(long) + '</b></div><div class="rw"><div class="bx"><b id="tcd-d">00</b><span>DAYS</span></div><div class="sp">:</div><div class="bx"><b id="tcd-h">00</b><span>HOURS</span></div><div class="sp">:</div><div class="bx"><b id="tcd-m">00</b><span>MINUTES</span></div><div class="sp">:</div><div class="bx"><b id="tcd-s">00</b><span>SECONDS</span></div></div><p>' + (nm ? "Assalamu alaikum, <b>" + esc(nm) + "</b>! " : "Assalamu alaikum! ") + 'We hope you are ready for another great term. It starts on <b>' + esc(fd(next.startDate)) + '</b>, in shaa Allah. Revise what you learned and keep your books and device ready.</p>';
+  box.innerHTML = '<div class="tt">' + esc(next.name || "Next semester") + " " + esc(next.session || "") + ' begins on <b>' + esc(long) + '</b></div><div class="rw"><div class="bx"><b id="tcd-d">00</b><span>DAYS</span></div><div class="sp">:</div><div class="bx"><b id="tcd-h">00</b><span>HOURS</span></div><div class="sp">:</div><div class="bx"><b id="tcd-m">00</b><span>MINUTES</span></div><div class="sp">:</div><div class="bx"><b id="tcd-s">00</b><span>SECONDS</span></div></div><p>' + (nm ? "Assalamu alaikum, <b>" + esc(nm) + "</b>! " : "Assalamu alaikum! ") + 'We hope you are ready for another great semester. It starts on <b>' + esc(fd(next.startDate)) + '</b>, in shaa Allah. Revise what you learned and keep your books and device ready.</p>';
   const main = document.querySelector("main.page"), pills = document.querySelector(".pills");
   const hero = document.querySelector(".hero");
   if (page === "index.html" && hero) { box.style.cssText = "max-width:680px;margin:14px auto;width:calc(100% - 28px)"; hero.insertAdjacentElement("beforebegin", box); }
@@ -40,7 +40,7 @@ async function termCountdown(u) {
   else { const hd = document.querySelector("header"); if (hd) hd.insertAdjacentElement("afterend", box); else return; }
   const tick = () => {
     const ms = when - new Date();
-    if (ms <= 0) { box.innerHTML = '<div class="tt">🎉 <b>' + esc(next.name || "The new term") + '</b> has begun. Welcome back!</div>'; clearInterval(iv); return; }
+    if (ms <= 0) { box.innerHTML = '<div class="tt">🎉 <b>' + esc(next.name || "The new semester") + '</b> has begun. Welcome back!</div>'; clearInterval(iv); return; }
     const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), sc = Math.floor(ms % 6e4 / 1e3);
     document.getElementById("tcd-d").textContent = pad(d); document.getElementById("tcd-h").textContent = pad(h); document.getElementById("tcd-m").textContent = pad(m); document.getElementById("tcd-s").textContent = pad(sc);
   };
@@ -49,7 +49,7 @@ async function termCountdown(u) {
   if (coins === 0 && !document.getElementById("tcd-coin")) {
     const cb = document.createElement("div"); cb.id = "tcd-coin";
     cb.style.cssText = "margin:-6px 0 18px;padding:14px;border-radius:14px;background:#fff8e6;border:1.5px solid #f0be4d;color:#3a2c05;text-align:center;font-weight:600" + (page === "index.html" ? ";max-width:680px;margin:0 auto 14px;width:calc(100% - 28px)" : "");
-    cb.innerHTML = '<div style="margin-bottom:10px">🪙 You have no coins yet. Buy your coins before the term begins, so you can join courses and unlock books as soon as it starts.</div><a href="wallet.html" style="display:inline-block;background:#0a4535;color:#fff;text-decoration:none;padding:11px 22px;border-radius:12px;font-weight:700">Buy your coins</a>';
+    cb.innerHTML = '<div style="margin-bottom:10px">🪙 You have no coins yet. Buy your coins before the semester begins, so you can join courses and unlock books as soon as it starts.</div><a href="wallet.html" style="display:inline-block;background:#0a4535;color:#fff;text-decoration:none;padding:11px 22px;border-radius:12px;font-weight:700">Buy your coins</a>';
     box.insertAdjacentElement("afterend", cb);
   }
 }
@@ -88,7 +88,7 @@ onAuthStateChanged(auth, async u => {
     const left = Math.max(0, Math.round((toDate(cur.endDate) - toDate(today)) / 86400000));
     h += `<div class="pt">📅 <b>${esc(cur.name)} ${esc(cur.session)}</b> · ${fd(cur.startDate)} to ${fd(cur.endDate)} · ${left} day${left === 1 ? "" : "s"} left</div>`;
   } else if (next && !COUNT_PAGES.includes(page)) {
-    h += `<div class="pt">📅 Next term: <b>${esc(next.name)} ${esc(next.session)}</b> begins on ${fd(next.startDate)}</div>`;
+    h += `<div class="pt">📅 Next semester: <b>${esc(next.name)} ${esc(next.session)}</b> begins on ${fd(next.startDate)}</div>`;
   }
   top.forEach(a => {
     const isNew = a.createdAt && a.createdAt.seconds > seen;
