@@ -34,14 +34,13 @@ const $ = id => document.getElementById(id);
 const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
 const CLASSES = {
   islamic: ["Rawdatul Atfal 1", "Rawdatul Atfal 2", "Ibtidai 1", "Ibtidai 2", "Ibtidai 3", "I'dadi 1", "I'dadi 2", "I'dadi 3", "Thanawi 1", "Thanawi 2", "Thanawi 3"],
-  western: ["Kindergarten (KG)", "Primary 1", "Primary 2", "Primary 3", "Primary 4", "Primary 5", "Primary 6", "JSS 1", "JSS 2", "JSS 3", "SSS 1", "SSS 2", "SSS 3"],
-  tech: ["Beginner", "Intermediate", "Advanced"]
+  western: ["Kindergarten (KG)", "Primary 1", "Primary 2", "Primary 3", "Primary 4", "Primary 5", "Primary 6", "JSS 1", "JSS 2", "JSS 3", "SSS 1", "SSS 2", "SSS 3"]
 };
 const GROUPS = [
   { g: "Arabic & Islamic Studies", sec: "islamic", items: [["arabicClass", "Class fee"], ["arabicBook", "Book fee"]] },
   { g: "Western Studies", sec: "western", items: [["westernClass", "Class fee"], ["westernBook", "Book fee"]] },
   { g: "Qur'an", items: [["quranMurojah", "Murojah with Ijazah"], ["quranMemorization", "Memorization with Tajweed"], ["quranReading", "Reading"]] },
-  { g: "Tech Skills", sec: "tech", items: [["tech", "Tech skills fee"]] }
+  { g: "Tech Skills", items: [["techAI", "AI and Machine Learning"], ["techFrontend", "Frontend Web Development"], ["techBackend", "Backend Web Development"], ["techFullstack", "Full Stack Web Development"], ["techGraphics", "Graphic Design"], ["techUIUX", "UI/UX Design"], ["tech3D", "3D Modeling"]] }
 ];
 const slug0 = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const fkey = (k, cls) => cls ? k + "-" + slug0(cls) : k;

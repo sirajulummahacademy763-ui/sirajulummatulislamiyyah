@@ -107,7 +107,7 @@ main{margin:0 auto}
     <h2>Qur'an and Islamic learning <span dir="rtl" lang="ar" style="font-family:Amiri,serif">· القرآن والعلوم الإسلامية</span></h2>
     <p class="hint">Choose a Qur'an programme and your madrasah level, or skip what you do not need.</p>
     <div class="grid">
-      <div class="full"><label for="quran">Qur'an programme</label><select id="quran"><option value="">Not joining</option><option>Memorization (Hifz)</option><option>Tajweed and recitation</option><option>Hifz and Tajweed</option></select></div>
+      <div class="full"><label for="quran">Qur'an programme</label><select id="quran"><option value="">Not joining</option><option>Murojah with Ijazah</option><option>Memorization with Tajweed</option><option>Reading</option></select></div>
       <div class="full"><label for="mlevel">Madrasah level</label><select id="mlevel"><option value="">Not joining</option></select></div>
     </div>
     <div class="box" id="mtracks" hidden>
@@ -128,12 +128,10 @@ main{margin:0 auto}
 
   <section class="step">
     <h2>Technology <span dir="rtl" lang="ar" style="font-family:Amiri,serif">· التقنية</span></h2>
-    <p class="hint">Choose your stage, or skip this section.</p>
-    <div class="grid"><div class="full"><label for="tlevel">Stage</label>
-      <select id="tlevel"><option value="">Not joining</option><option>Beginner (computer and internet basics)</option><option>Intermediate (digital tools and safety)</option><option>Advanced (web design and programming)</option></select></div></div>
-    <div class="box" id="tareas" hidden>
-      <label>Advanced focus (optional)</label>
-      <div class="checks"><label><input type="checkbox" value="Web design"> Web design</label><label><input type="checkbox" value="Programming"> Programming</label><label><input type="checkbox" value="Graphic design"> Graphic design</label></div>
+    <p class="hint">Choose the skills you want to learn, or skip this section.</p>
+    <div class="box" id="tskills">
+      <label>Skills (you can choose more than one)</label>
+      <div class="checks"><label><input type="checkbox" value="AI and Machine Learning"> AI and Machine Learning</label><label><input type="checkbox" value="Frontend Web Development"> Frontend Web Development</label><label><input type="checkbox" value="Backend Web Development"> Backend Web Development</label><label><input type="checkbox" value="Full Stack Web Development"> Full Stack Web Development</label><label><input type="checkbox" value="Graphic Design"> Graphic Design</label><label><input type="checkbox" value="UI/UX Design"> UI/UX Design</label><label><input type="checkbox" value="3D Modeling"> 3D Modeling</label></div>
     </div>
     <div class="box" id="curbox2">
       <label for="cur">Which currency do you spend in your country? *</label>
@@ -181,7 +179,6 @@ $("wlevel").insertAdjacentHTML("beforeend",
 
 $("mlevel").onchange = () => $("mtracks").hidden = $("mlevel").value !== THAN;
 $("wlevel").onchange = () => $("wtracks").hidden = $("wlevel").value !== "SSS 3";
-$("tlevel").onchange = () => $("tareas").hidden = !$("tlevel").value.startsWith("Advanced");
 
 const checked = sel => [...document.querySelectorAll(sel + " input:checked")].map(i => i.value);
 
@@ -208,7 +205,7 @@ function check(n) {
   if (n === 1 && $("mlevel").value === THAN && !checked("#mtrackList").length) return "Choose at least one Thanawi subject group.";
   if (n === 2 && $("wlevel").value === "SSS 3" && !$("wtrack").value) return "Choose your SSS 3 department.";
   if (n === 3) {
-    if (!($("quran").value || $("mlevel").value || $("wlevel").value || $("tlevel").value)) return "Choose at least one section to join (Qur'an and Islamic, Western, or Technology).";
+    if (!($("quran").value || $("mlevel").value || $("wlevel").value || checked("#tskills").length)) return "Choose at least one section to join (Qur'an and Islamic, Western, or Technology).";
     if (!valueFrom($("cur").value, $("curOther").value)) return "Choose the currency you spend in your country.";
     if (!$("terms").checked) return "Tick the box to accept the terms.";
   }
@@ -274,7 +271,7 @@ $("f").addEventListener("submit", async e => {
       guardianName: $("gname").value.trim(), guardianPhone: $("gphone").value.trim(),
       madrasah: ($("quran").value || $("mlevel").value) ? { quran: $("quran").value, level: $("mlevel").value, tracks: checked("#mtrackList") } : null,
       western: $("wlevel").value ? { level: $("wlevel").value, track: $("wtrack").value } : null,
-      technology: $("tlevel").value ? { level: $("tlevel").value, areas: checked("#tareas") } : null,
+      technology: checked("#tskills").length ? { level: "Skills", areas: checked("#tskills") } : null,
       coins: 0,
       createdAt: serverTimestamp()
     });
