@@ -27,6 +27,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/f
 import { collection, query, where, getDocs, getDoc, doc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { auth, db } from "./firebase-config.js";
 import { priceText } from "./coin-price.js";
+import { clearFeeCache } from "./fees-status.js";
 const $ = id => document.getElementById(id);
 const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
 const CLASSES = {
@@ -97,6 +98,7 @@ async function pay(k, btn) {
     w.update(doc(db, "students", user.uid), { coins: coins - p, lastFee: key });
     w.set(doc(db, "feePayments", user.uid + "_" + key), { uid: user.uid, name, item: k, label: lab, semester: fee.semester, semesterId: fee.semesterId, amount: p, createdAt: serverTimestamp() });
     await w.commit();
+    clearFeeCache(user.uid);
     msg = "Payment received. Thank you."; bad = false;
   } catch (e) { msg = "Payment did not go through (" + (e.code || e.message) + "). Your coins were not taken."; bad = true; }
   await load(); draw();
