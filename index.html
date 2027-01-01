@@ -185,7 +185,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     <img src="logo.svg" alt="Sirajul Ummah Islamic Institute logo">
     <div class="facts" aria-label="At a glance">
       <div><b>Free</b><span>to create an account</span></div>
-      <div><b id="nextd">Soon</b><span id="nextl">next term begins</span></div>
+      <div><b id="nextd">Soon</b><span id="nextl">next semester begins</span></div>
       <div><b>5</b><span>departments</span></div>
     </div>
   </div>
@@ -300,7 +300,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                   <details class="vis"><summary>Will I get a certificate?</summary><p>Yes. Certificates can be checked online by anyone you show them to.</p></details>
       <!-- for students (unchanged) -->
       <details class="mem"><summary>Where are my books?</summary><p>In Subjects. Each subject shows its book and its price in coins.</p></details>
-      <details class="mem"><summary>Where is my timetable?</summary><p>In Timetable. The admin sets it for your class, term by term.</p></details>
+      <details class="mem"><summary>Where is my timetable?</summary><p>In Timetable. The admin sets it for your class, semester by semester.</p></details>
       <details class="mem"><summary>How do I get coins?</summary><p>Open My wallet and add coins.</p></details>
       <details class="mem"><summary>Can I change my class?</summary><p>Contact the admin. Your class is fixed once chosen.</p></details>
     </div>
@@ -340,18 +340,18 @@ let timer = null;
 function countdown(term, closed) {
   const box = $("tcbox"), sec = $("termcd");
   const start = new Date(term.start + "T00:00:00+01:00"), end = new Date(term.end + "T23:59:59+01:00");
-  const name = esc((term.name || "Next term") + " " + (term.session || "")).trim();
+  const name = esc((semester.name || "Next semester") + " " + (semester.session || "")).trim();
   const fd = d => d.toLocaleDateString("en-GB", L);
   sec.hidden = false;
   const draw = () => {
     const now = new Date();
     if (now >= start) {
-      box.innerHTML = '<div class="tt"><b>' + name + '</b> is running</div><p>It began on ' + esc(fd(start)) + ' and ends on ' + esc(fd(end)) + '. Registration reopens after the term ends.</p>';
+      box.innerHTML = '<div class="tt"><b>' + name + '</b> is running</div><p>It began on ' + esc(fd(start)) + ' and ends on ' + esc(fd(end)) + '. Registration reopens after the semester ends.</p>';
       clearInterval(timer); return;
     }
     const ms = start - now, d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
     const p = n => String(n).padStart(2, "0");
-    box.innerHTML = '<div class="tt"><b>' + name + '</b> begins on <b>' + esc(start.toLocaleDateString("en-GB", { weekday: "long", ...L })) + '</b></div><div class="rw"><div class="bx"><b>' + d + '</b><span>DAYS</span></div><div class="sp">:</div><div class="bx"><b>' + p(h) + '</b><span>HOURS</span></div><div class="sp">:</div><div class="bx"><b>' + p(m) + '</b><span>MINUTES</span></div><div class="sp">:</div><div class="bx"><b>' + p(s) + '</b><span>SECONDS</span></div></div><p>Register free before the term begins. Registration closes on the first day of the term.</p>';
+    box.innerHTML = '<div class="tt"><b>' + name + '</b> begins on <b>' + esc(start.toLocaleDateString("en-GB", { weekday: "long", ...L })) + '</b></div><div class="rw"><div class="bx"><b>' + d + '</b><span>DAYS</span></div><div class="sp">:</div><div class="bx"><b>' + p(h) + '</b><span>HOURS</span></div><div class="sp">:</div><div class="bx"><b>' + p(m) + '</b><span>MINUTES</span></div><div class="sp">:</div><div class="bx"><b>' + p(s) + '</b><span>SECONDS</span></div></div><p>Register free before the semester begins. Registration closes on the first day of the semester.</p>';
   };
   draw(); timer = setInterval(draw, 1000);
 }
@@ -367,12 +367,12 @@ async function visitorTerm() {
     if (t) {
       countdown(t, closed);
       const st = new Date(t.start + "T00:00:00+01:00");
-      if (st > new Date()) { $("nextd").textContent = st.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); $("nextl").textContent = (t.name || "Next term") + " begins"; }
-      else { $("nextd").textContent = "Running"; $("nextl").textContent = (t.name || "Term") + " in progress"; }
+      if (st > new Date()) { $("nextd").textContent = st.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); $("nextl").textContent = (t.name || "Next semester") + " begins"; }
+      else { $("nextd").textContent = "Running"; $("nextl").textContent = (t.name || "Semester") + " in progress"; }
     }
     if (closed) {
       for (const id of ["regbtn", "regbtn2"]) { const b = $(id); b.textContent = "Registration closed"; b.setAttribute("aria-disabled", "true"); b.removeAttribute("href"); }
-      $("regnote").textContent = "Registration is closed while a term is running. It opens again after the term ends.";
+      $("regnote").textContent = "Registration is closed while a semester is running. It opens again after the semester ends.";
     }
   } catch (e) {}
 }
