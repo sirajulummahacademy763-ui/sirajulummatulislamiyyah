@@ -6,6 +6,43 @@
   let lang = null;
   try { lang = localStorage.getItem(KEY); } catch (e) {}
   const D = {
+"next semester begins":"بداية الفصل الدراسي القادم",
+"In Timetable. The admin sets it for your class, semester by semester.":"في «الجدول الدراسي». تضعه الإدارة لصفك، فصلاً بعد فصل.",
+"Next semester":"الفصل الدراسي القادم",
+"Admin (coins, semesters, notices, people)":"الإدارة (العملات والفصول والإعلانات والأشخاص)",
+"The semester ":"الفصل الدراسي ",
+"Registration is closed because the semester has begun.":"التسجيل مغلق لأن الفصل الدراسي قد بدأ.",
+"Registration is closed because the semester has begun. New students can register after the semester ends.":"التسجيل مغلق لأن الفصل الدراسي قد بدأ. يمكن للطلاب الجدد التسجيل بعد انتهاء الفصل.",
+"Registration is closed while a semester is running. It opens again after the semester ends.":"التسجيل مغلق أثناء سير الفصل الدراسي. يُفتح مرة أخرى بعد انتهائه.",
+"This test has no school semester":"ليس لهذا الاختبار فصل دراسي، لذا لا يمكن إدراجه في الشهادة المدرسية. اطلب من المسؤول إنشاء الفصل ثم أعِد وضع الاختبار.",
+"Semester":"الفصل",
+"Register free before the semester begins.":"سجّل مجاناً قبل بداية الفصل الدراسي. يُغلق التسجيل في أول يوم من الفصل.",
+"Registration reopens after the semester ends.":"يُعاد فتح التسجيل بعد انتهاء الفصل.",
+"To send you notices about semesters":"لنرسل إليك إشعارات عن الفصول والصفوف والمعهد.",
+"Semester fees":"رسوم الفصل الدراسي",
+"Fees":"الرسوم",
+"Semester fees (admin)":"رسوم الفصل الدراسي (الإدارة)",
+"Set what students pay each semester. They pay with their coins.":"حدّد ما يدفعه الطلاب في كل فصل دراسي. يدفعون بعملاتهم.",
+"Semester name":"اسم الفصل الدراسي",
+"Save fees":"حفظ الرسوم",
+"Pay":"ادفع",
+"Tech Skills":"المهارات التقنية",
+"Class fee":"رسوم الصف",
+"Book fee":"رسوم الكتاب",
+"Murojah with Ijazah":"المراجعة بالإجازة",
+"Memorization with Tajweed":"الحفظ مع التجويد",
+"Reading":"القراءة",
+"Tech skills fee":"رسوم المهارات التقنية",
+"Payments this semester":"المدفوعات في هذا الفصل الدراسي",
+"Who paid":"من دفع",
+"Fee":"الرسوم",
+"Total":"المجموع",
+"Paid ✓":"تم الدفع ✓",
+"Payment received. Thank you.":"تم استلام الدفعة. شكراً لك.",
+"Your coins: ":"عملاتك: ",
+"The fees for this semester have not been set yet. Please check again soon.":"لم تُحدَّد رسوم هذا الفصل الدراسي بعد. يرجى المراجعة قريباً.",
+"Write the semester name.":"اكتب اسم الفصل الدراسي.",
+"Set at least one fee.":"حدّد رسماً واحداً على الأقل.",
 "Staff application":"طلب الالتحاق بالهيئة التعليمية",
 "SIRAJUL UMMAH ISLAMIC INSTITUTE":"معهد سراج الأمة الإسلامية",
 "Sirajul Ummah Islamic Institute":"معهد سراج الأمة الإسلامية",
@@ -1127,6 +1164,10 @@
   };
 
   const PFX = [
+["This test has no school semester","ليس لهذا الاختبار فصل دراسي، لذا لا يمكن إدراجه في الشهادة المدرسية. اطلب من المسؤول إنشاء الفصل ثم أعِد وضع الاختبار.",false],
+["Register free before the semester begins.","سجّل مجاناً قبل بداية الفصل الدراسي. يُغلق التسجيل في أول يوم من الفصل.",false],
+["Registration reopens after the semester ends.","يُعاد فتح التسجيل بعد انتهاء الفصل.",false],
+["To send you notices about semesters","لنرسل إليك إشعارات عن الفصول والصفوف والمعهد.",false],
 ["A gift that keeps giving. Help us teach","هديةٌ تستمر في العطاء. ساعدنا في تعليم القرآن الكريم والعلوم الإسلامية لمزيد من الناس، واجعل كل درسٍ يُتعلَّم أجراً يصلك باستمرار.",false],
 ["The words of Allah and His Messenger","كلام الله ورسوله ﷺ",false],
 ["Giving for the sake of Allah is never lost","الإنفاق في سبيل الله لا يضيع أبداً. اقرأ ما قاله الله ونبيه ﷺ في ذلك.",false],
@@ -1321,136 +1362,7 @@
   });
   pre.sort((a, b) => b[0].length - a[0].length);
   const RULES = [
+    [/^Pay (\d+) coins$/, (m) => "ادفع " + m[1] + " عملة"],
     [/^Pending \((\d+)\)$/, (m) => "قيد الانتظار (" + m[1] + ")"],
     [/^Remaining ([\d,.]+)$/, (m) => "المتبقي " + m[1]],
-    [/^(\d+) (\w+) ago$/, (m) => "منذ " + m[1] + " " + ({ minutes: "دقيقة", minute: "دقيقة", hours: "ساعة", hour: "ساعة", days: "يوماً", day: "يوماً" }[m[2]] || m[2])],
-    [/^(\d+) coins$/, (m) => m[1] + " عملة"],
-    [/^Need (\d+) coins$/, (m) => "تحتاج " + m[1] + " عملة"],
-    [/^Unlock for (\d+) coins$/, (m) => "افتح مقابل " + m[1] + " عملة"],
-    [/^Unlock "(.+)" for (\d+) coins\?$/, (m) => "هل تريد فتح «" + m[1] + "» مقابل " + m[2] + " عملة؟"],
-    [/^([\d,]+) books found$/, (m) => "تم العثور على " + m[1] + " كتاب"],
-    [/^(\d+) tests? \/ exams? created$/, (m) => "تم إنشاء " + m[1] + " اختبار/امتحان"],
-    [/^(\d+) submitted · (\d+) marked$/, (m) => m[1] + " مُسلَّم · " + m[2] + " مُصحَّح"],
-    [/^(\d+) coins = (.+?)\. Pay with your card or bank through Paystack\. Use the email you registered with\.$/, (m) => "10 عملات = " + m[2] + ". ادفع ببطاقتك أو حسابك البنكي عبر Paystack. استخدم البريد الإلكتروني الذي سجّلت به."],
-    [/^10 coins = (.+?)\. Pay with your card or bank through Paystack\. Use the email you registered with\.$/, (m) => "10 عملات = " + m[1] + ". ادفع ببطاقتك أو حسابك البنكي عبر Paystack. استخدم البريد الإلكتروني الذي سجّلت به."],
-    [/^Juz (\d+) · (.+)$/, (m) => m[2]],
-    [/^Juz (\d+)$/, (m) => "الجزء " + m[1]],
-    [/^(.+) · ayah (\d+) \/ (\d+)$/, (m) => (tr1(m[1]) || m[1]) + " · الآية " + m[2] + " / " + m[3]],
-    [/^Move to Juz (\d+) \((.+)\)\?$/, (m) => "الانتقال إلى الجزء " + m[1] + " (" + (tr1(m[2]) || m[2]) + ")؟"],
-    [/^You are choosing (.+), Juz (\d+)\. After this .*$/, (m) => "أنت تختار " + (tr1(m[1]) || m[1]) + "، الجزء " + m[2] + ". بعد ذلك لا يمكنك التبديل بين الحفظ والمراجعة إلا بإذن المسؤول. هل تريد المتابعة؟"],
-    [/^Teacher: (.+)$/, (m) => "المعلم: " + m[1]],
-    [/^(.+) class · (.+)$/, (m) => (m[1] === "Male" ? "فصل الإخوة" : m[1] === "Female" ? "فصل الأخوات" : m[1] + " class") + " · " + m[2]],
-    [/^(Male|Female) classes · (.+)\./, (m) => (m[1] === "Male" ? "صفوف الإخوة" : "صفوف الأخوات") + " · " + m[2] + "."],
-    [/^Welcome (?!back)(.+)$/, (m) => "مرحباً " + m[1]],
-    [/^Payment received for (\d+) coins \((.+?)\)\. Your coins will be added after we confirm the payment\.$/, (m) => "تم استلام الدفعة مقابل " + m[1] + " عملة (" + m[2] + "). ستُضاف عملاتك بعد أن نؤكد الدفع."],
-    [/^Grade: (.+)$/, (m) => "الدرجة: " + m[1]],
-    [/^Score: (\d+) \/ (\d+)(.*)$/, (m) => "الدرجة: " + m[1] + " / " + m[2] + (tr1(m[3].trim()) ? " " + tr1(m[3].trim()) : m[3])],
-  ];  function tr1(raw) {
-    const t = norm(raw);
-    if (!t || !/[A-Za-z]/.test(t)) return null;
-    if (D[t] !== undefined) return D[t];
-    const l = t.toLowerCase();
-    if (low[l] !== undefined) return low[l];
-    for (const r of RULES) { const m = t.match(r[0]); if (m) return r[1](m); }
-    if (t.indexOf(" | ") > 0) {
-      const parts = t.split(" | ").map(p => tr1(p) || p);
-      return parts.join(" | ");
-    }
-    for (const q of PFX) { if (t.indexOf(q[0]) === 0 && (q[2] ? !/[A-Za-z]/.test(t.charAt(q[0].length) || "") : t.length >= q[0].length)) return q[2] ? q[1].replace(/\s+$/, "") + " " + t.slice(q[0].length).replace(/^\s+/, "") : q[1]; }
-    for (const p of pre) { if (t.indexOf(p[0]) === 0 && t.length > p[0].length) return p[1].replace(/\s+$/, "") + " " + t.slice(p[0].length).replace(/^\s+/, ""); }
-    return null;
-  }
-  function tr(raw) {
-    const m = raw.match(/^(\s*)([\s\S]*?)(\s*)$/);
-    const r = tr1(m[2]);
-    return r === null ? raw : m[1] + r + m[3];
-  }
-  const SKIP = "script,style,textarea,[translate=no],.notranslate,[data-langbtn],code,pre";
-  const ATTRS = ["placeholder", "title", "aria-label", "alt"];
-  function doNode(n) {
-    if (n.nodeType === 3) {
-      const p = n.parentElement;
-      if (!p || p.closest(SKIP)) return;
-      const v = n.nodeValue;
-      if (/^\s*SIRAJUL UMMAH ISLAMIC INSTITUTE\s*$/.test(v)) return;
-      if (/^\s*sirajul ummah islamic institute\s*$/i.test(v)) { const g = p.parentElement, a = (p.querySelector && p.querySelector("[lang=ar]")) || (g && g.querySelector("[lang=ar]")) || (p.previousElementSibling && p.previousElementSibling.matches("[lang=ar]") ? p.previousElementSibling : null); if (a && /سراج/.test(a.textContent)) return; }
-      const r = tr(v);
-      if (r !== v) n.nodeValue = r;
-    } else if (n.nodeType === 1) {
-      if (n.matches && n.matches(SKIP)) return;
-      const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
-      let x; const list = []; while ((x = w.nextNode())) list.push(x);
-      list.forEach(doNode);
-      const els = [n].concat(Array.from(n.querySelectorAll("[placeholder],[title],[aria-label],[alt],input[type=button],input[type=submit]")));
-      els.forEach(e => {
-        if (e.closest && e.closest(SKIP)) return;
-        ATTRS.forEach(a => { const v = e.getAttribute && e.getAttribute(a); if (v) { const r = tr(v); if (r !== v) e.setAttribute(a, r); } });
-        if (e.tagName === "INPUT" && /^(button|submit)$/i.test(e.type) && e.value) { const r = tr(e.value); if (r !== e.value) e.value = r; }
-      });
-    }
-  }
-  function doTitle() { const r = tr(document.title); if (r !== document.title) document.title = r; }
-  function startArabic() {
-    const st = document.createElement("style");
-    st.textContent = "html[lang=ar] body,html[lang=ar] button,html[lang=ar] input,html[lang=ar] select,html[lang=ar] textarea{font-family:Cairo,Tahoma,Arial,sans-serif}" +
-      "html[lang=ar] *{letter-spacing:0!important;text-transform:none!important}" +
-      "html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3{font-family:Amiri,Cairo,Tahoma,serif}";
-    document.head.appendChild(st);
-    const lk = document.createElement("link"); lk.rel = "stylesheet";
-    lk.href = "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Amiri:wght@400;700&display=swap";
-    document.head.appendChild(lk);
-    const oa = window.alert.bind(window), oc = window.confirm.bind(window), op = window.prompt.bind(window);
-    window.alert = m => oa(tr(String(m)));
-    window.confirm = m => oc(tr(String(m)));
-    window.prompt = (m, d) => op(tr(String(m)), d);
-    doNode(document.body); doTitle();
-    let q = false;
-    new MutationObserver(ms => {
-      if (q) return; q = true;
-      requestAnimationFrame(() => { q = false; ms.forEach(m => { if (m.type === "childList") m.addedNodes.forEach(doNode); else if (m.type === "characterData") doNode(m.target); else if (m.type === "attributes") doNode(m.target); }); doTitle(); });
-    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-    [300, 1000, 2500, 5000].forEach(t => setTimeout(() => { doNode(document.body); doTitle(); }, t));
-  }
-
-  // ---------- language choice ----------
-  function applyDir(l) { document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr"; }
-  function choose(l) {
-    const was = lang;
-    lang = l; try { localStorage.setItem(KEY, l); } catch (e) {}
-    ["", "; domain=" + location.hostname, "; domain=." + location.hostname].forEach(d => { document.cookie = "googtrans=; path=/" + d + "; expires=Thu, 01 Jan 1970 00:00:00 GMT"; });
-    if (was === "ar" || l === "ar") { location.reload(); return; }
-    applyDir("en");
-    const m = document.getElementById("lang-modal"); if (m) m.remove();
-    button();
-  }
-  function button() {
-    const old = document.querySelector("[data-langbtn]"); if (old) old.remove();
-    const a = document.createElement("a");
-    a.href = "#"; a.setAttribute("data-langbtn", ""); a.setAttribute("translate", "no"); a.className = "notranslate";
-    a.textContent = lang === "ar" ? "English" : "العربية";
-    a.onclick = e => { e.preventDefault(); choose(lang === "ar" ? "en" : "ar"); };
-    const nv = document.querySelector("header.top nav");
-    if (nv) nv.insertBefore(a, nv.querySelector("[data-logout]") || null);
-    else { a.style.cssText = "position:fixed;top:10px;right:10px;z-index:9999;background:#f0be4d;color:#0a3f31;padding:6px 14px;border-radius:20px;font-weight:700;text-decoration:none;font-family:sans-serif"; document.body.appendChild(a); }
-  }
-  function modal() {
-    const m = document.createElement("div"); m.id = "lang-modal"; m.setAttribute("translate", "no"); m.className = "notranslate";
-    m.style.cssText = "position:fixed;inset:0;background:rgba(10,63,49,.94);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px";
-    m.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:420px;width:100%;padding:28px 22px;text-align:center;font-family:Figtree,system-ui,sans-serif;color:#0a3f31">' +
-      '<div style="font-family:Amiri,serif;font-size:1.5rem;color:#c8921a" dir="rtl" lang="ar">معهد سراج الأمة الإسلامية</div>' +
-      '<div style="font-weight:700;margin:2px 0 18px">Sirajul Ummah Islamic Institute</div>' +
-      '<h2 style="margin:0 0 6px;font-size:1.3rem">Choose your language</h2>' +
-      '<h2 style="margin:0 0 20px;font-family:Amiri,serif;font-size:1.5rem" dir="rtl" lang="ar">اختر لغتك</h2>' +
-      '<button data-l="en" style="display:block;width:100%;padding:16px;margin-bottom:12px;border:0;border-radius:12px;background:#0a3f31;color:#fff;font:inherit;font-weight:700;font-size:1.2rem;cursor:pointer">English</button>' +
-      '<button data-l="ar" style="display:block;width:100%;padding:16px;border:0;border-radius:12px;background:#f0be4d;color:#0a3f31;font-family:Amiri,serif;font-weight:700;font-size:1.5rem;cursor:pointer">العربية</button></div>';
-    document.body.appendChild(m);
-    m.querySelectorAll("[data-l]").forEach(b => b.onclick = () => choose(b.dataset.l));
-  }
-  function start() {
-    if (lang === "ar") { applyDir("ar"); startArabic(); }
-    button();
-    if (!lang) modal();
-  }
-  window.__trAr = tr;
-  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
-})();
+    [/^(\d+) (\w+) ago$/, (m) => "منذ " + m[1] + " " + ({ minut
