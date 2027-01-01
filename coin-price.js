@@ -35,14 +35,13 @@ export function money(amount, code) {
   catch (e) { return code + " " + Math.round(amount * 100) / 100; }
 }
 
-// "$10 (about ₦15,000)" for a price in coins. Falls back to dollars only.
+// The price in the student's own currency first, then dollars: "£7.88 ($10.00)". Dollars only if we do not know their currency.
 export async function priceText(db, uid, coins) {
   const usd = coins * await usdPerCoin(db);
-  let t = money(usd, "USD");
   const code = await studentCurrency(db, uid);
   if (code && code !== "USD") {
     const r = await getRates();
-    if (r && r[code]) t += " (about " + money(usd * r[code], code) + ")";
+    if (r && r[code]) return money(usd * r[code], code) + " (" + money(usd, "USD") + ")";
   }
-  return t;
+  return money(usd, "USD");
 }
