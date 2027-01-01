@@ -6,6 +6,13 @@
   let lang = null;
   try { lang = localStorage.getItem(KEY); } catch (e) {}
   const D = {
+"My books":"كتبي",
+"Arabic and Islamic Studies books":"كتب الدراسات العربية والإسلامية",
+"Western Studies books":"كتب الدراسات الغربية",
+"Technology skill books":"كتب المهارات التقنية",
+"Book coming soon.":"الكتاب قريباً.",
+"Loading your books...":"جارٍ تحميل كتبك...",
+"Ask the admin if you need to change this.":"اسأل المشرف إذا أردت تغيير هذا.",
 "Choose the one skill you want to learn, or skip this section.":"اختر المهارة الواحدة التي تريد تعلّمها، أو تخطَّ هذا القسم.",
 "Skill (choose one)":"المهارة (اختر واحدة)",
 "AI and Machine Learning":"الذكاء الاصطناعي وتعلّم الآلة",
@@ -1360,6 +1367,4 @@
 ["Availability and responsibility","التوفّر والمسؤولية",false],
 ["We work hard to keep the site running","نبذل جهدنا لإبقاء الموقع يعمل والمحتوى صحيحاً، لكن لا نستطيع الوعد بأنه سيكون متاحاً دائماً أو خالياً من الأخطاء. وبالقدر الذي يسمح به القانون، لا نتحمل مسؤولية الخسائر الناتجة عن انقطاعات مؤقتة أو عن أمور خارجة عن إرادتنا.",false],
 ["How we handle your information is explained in our","تُشرح كيفية تعاملنا مع معلوماتك في",false],
-["We may update these terms and our courses","قد نحدّث هذه الشروط ودوراتنا من وقت لآخر. ويبيّن التاريخ في الأعلى آخر مرة تغيّرت فيها. وإن واصلت استخدام الموقع بعد التغيير فإنك تقبل الشروط الجديدة.",false],
-["These terms are governed by the laws of the Federal","تخضع هذه الشروط لقوانين جمهورية نيجيريا الاتحادية.",false],
-["The rules for using Sirajul Ummah Islamic Inst
+["We may update these
