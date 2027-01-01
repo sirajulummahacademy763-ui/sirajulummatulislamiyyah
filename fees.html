@@ -53,7 +53,7 @@ async function load() {
   try {
     const s = await getDoc(doc(db, "fees", "current")); fee = s.exists() ? s.data() : null;
     const st = await getDoc(doc(db, "students", user.uid));
-    if (st.exists()) { coins = st.data().coins || 0; name = st.data().name || ""; myClasses = st.data().classes || null; myQuran = (st.data().madrasah || {}).quran || null; myTech = (st.data().technology || {}).areas || null; }
+    if (st.exists()) { coins = st.data().coins || 0; name = st.data().name || ""; myClasses = st.data().classes || null; myQuran = (st.data().madrasah || {}).quran || null; myTech = (st.data().technology || {}).areas || null; if (!(myTech && myTech.length) && myClasses && myClasses.tech && myClasses.tech !== "none") myTech = [myClasses.tech]; }
     mine = new Set();
     if (fee) for (const v of new Set(Object.values(fee.items || {}))) cash[v] = await priceText(db, user.uid, v);
     if (fee) (await getDocs(query(collection(db, "feePayments"), where("uid", "==", user.uid), where("semesterId", "==", fee.semesterId)))).forEach(d => mine.add(d.data().item));
@@ -77,7 +77,7 @@ function draw() {
     if (!rows.length) return;
     h += `<div class="g"><h3>${g.g}${!many && cls[0] ? " · " + esc(cls[0]) : ""}</h3>` + rows.map(([k, l]) => {
       const p = it[k];
-      return `<div class="r"><span><b>${esc(l)}</b><br><span class="hint">${p} coins = ${esc(cash[p] || "")}</span></span>` +
+      return `<div class="r"><span><b>${esc(l)}</b><br><span class="hint"><b style="color:#0a3f31;font-size:1.05rem">${esc(cash[p] || p + " coins")}</b> &middot; ${p} coins</span></span>` +
         (mine.has(k) ? '<span class="done">Paid &#10003;</span>' : `<button type="button" data-k="${k}" ${coins < p ? "disabled" : ""}>${coins < p ? "Need " + p + " coins" : "Pay " + p + " coins"}</button>`) + `</div>`;
     }).join("") + `</div>`;
   });

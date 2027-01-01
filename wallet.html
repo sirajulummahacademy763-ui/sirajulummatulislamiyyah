@@ -165,6 +165,8 @@ onAuthStateChanged(auth, async user => {
     </section>
     <dl id="info"></dl>`;
 
+  // Students who do not pay in naira buy coins in their own currency through Flutterwave (box added by flutterwave-pay.js)
+  if (MYCUR && MYCUR !== "NGN") { const pb = document.querySelector("section.buy"); if (pb) pb.style.display = "none"; }
   const sel = document.getElementById("coinSelect");
   const chips = document.querySelectorAll("#packs .chip");
   const showPrice = () => {
@@ -189,5 +191,6 @@ onAuthStateChanged(auth, async user => {
   });
 });
 </script>
+<script type="module" src="flutterwave-pay.js?v=4"></script>
 </body>
 </html>

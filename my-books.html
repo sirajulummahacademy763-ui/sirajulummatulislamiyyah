@@ -62,7 +62,7 @@ function parts() {
   return [
     { sec: "islamic", title: "Arabic and Islamic Studies books", ar: "كتب الدراسات العربية والإسلامية", mine: c.islamic && c.islamic !== "none" ? [c.islamic] : [], what: "class", none: "You have not chosen an Arabic and Islamic class." },
     { sec: "western", title: "Western Studies books", ar: "كتب الدراسات الغربية", mine: c.western && c.western !== "none" ? [c.western] : [], what: "class", none: "You have not chosen a Western class." },
-    { sec: "tech", title: "Technology skill books", ar: "كتب المهارات التقنية", mine: skills, what: "skill", none: "You have not chosen a tech skill." }
+    { sec: "tech", title: "Technology skill books", ar: "كتب المهارات التقنية", mine: skills.length ? skills : (c.tech && c.tech !== "none" ? [c.tech] : []), what: "skill", none: "You have not chosen a tech skill." }
   ];
 }
 
@@ -80,7 +80,7 @@ function draw() {
     pt.mine.forEach(lv => {
       const bs = books.filter(b => b.section === pt.sec && (b.level === lv || b.level === "All classes")).sort((a, b) => (a.order || 0) - (b.order || 0));
       h += `<p class="for">For your ${pt.what}: <b>${esc(lv)}</b></p>`;
-      h += bs.length ? bs.map(b => { const p = Number(b.price) || 0; return `<div class="bk"><div><b>${esc(b.title)}</b><small>${p} coins${cash[p] ? " = " + esc(cash[p]) : ""}</small></div>${act(b)}</div>`; }).join("") : '<p class="soon">Book coming soon.</p>';
+      h += bs.length ? bs.map(b => { const p = Number(b.price) || 0; return `<div class="bk"><div><b>${esc(b.title)}</b><small>${cash[p] ? "<b style=\"color:#0a3f31;font-size:1.05rem\">" + esc(cash[p]) + "</b> &middot; " : ""}${p} coins</small></div>${act(b)}</div>`; }).join("") : '<p class="soon">Book coming soon.</p>';
     });
     h += `</section>`;
   });
