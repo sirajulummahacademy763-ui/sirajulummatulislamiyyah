@@ -37,6 +37,29 @@ main.page .dh h2{margin:0;color:#fff;font-size:1.35rem}
 .er{color:#b3261e;font-weight:500}
 .emp{background:#fff;border:1.5px dashed #f0be4d;border-radius:16px;padding:22px;text-align:center}
 @media(max-width:520px){.sl{flex-direction:column;align-items:stretch;gap:8px}.sl .tm{min-width:0}.jn{text-align:center}}
+
+.tw{overflow-x:auto;margin:12px 0 0;border:1.5px solid #cfe0d6;border-radius:14px}
+.tb{border-collapse:separate;border-spacing:0;width:100%;min-width:640px;background:#fff;table-layout:fixed}
+.tb th{background:#0a3f31;color:#fff;padding:12px 8px;font-size:.95rem;text-align:center}
+.tb th.tm0{width:118px;text-align:left;color:#f0be4d;padding-left:12px}
+.tb th.td{background:#0f5a44;box-shadow:inset 0 -4px 0 #f0be4d}
+.tb td{padding:10px 9px;border-top:1px solid #e1ece5;vertical-align:top;font-size:.92rem}
+.tb td.tm{font-weight:700;color:#0a3f31;background:#f7fbf8;white-space:nowrap;font-size:.86rem}
+.tb td.td{background:#f1f8f4}
+.tb td small{display:block;color:#3d5a4d;margin-top:2px;font-size:.78rem}
+.tb td.em{color:#8aa096}
+.tb tr.brk td{background:#fff6dc;text-align:center;font-weight:800;letter-spacing:3px;color:#0a3f31;font-size:.8rem}
+.tb tr.brk td.tm{text-align:left;letter-spacing:0;font-size:.82rem}
+.tb .jn{margin-top:6px;padding:6px 10px;font-size:.78rem}
+.ph{display:none}
+.dt{display:flex;gap:6px;margin:12px 0 0}
+.dt button{flex:1;font:inherit;font-weight:700;font-size:.9rem;padding:10px 0;border-radius:10px;border:1.5px solid #cfe0d6;background:#fff;color:#0a3f31;cursor:pointer}
+.dt button.on{background:#0a3f31;color:#f0be4d;border-color:#0a3f31}
+.dt button.tdy{box-shadow:0 0 0 2px #f0be4d}
+.pn{display:none}.pn.on{display:block}
+.tb.one{min-width:0}
+.sm{color:#4b6358;font-size:.85rem;margin:10px 0 0}
+@media(max-width:720px){.dk{display:none}.ph{display:block}}
 </style></head><body>
 <main class="page tt" id="app"><p>Loading...</p></main>
 <script type="module">
@@ -49,21 +72,61 @@ const SECS = [["islamic", "Arabic and Islamic Studies", "العلوم العرب
 const DAYS = [[1, "Monday", "الاثنين"], [2, "Tuesday", "الثلاثاء"], [3, "Wednesday", "الأربعاء"], [4, "Thursday", "الخميس"], [5, "Friday", "الجمعة"], [6, "Saturday", "السبت"], [0, "Sunday", "الأحد"]];
 const planId = (sec, lvl) => sec + "__" + lvl.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const t12 = t => { const [h, m] = String(t || "").split(":").map(Number); if (isNaN(h)) return esc(t); return ((h % 12) || 12) + ":" + String(m || 0).padStart(2, "0") + " " + (h < 12 ? "AM" : "PM"); };
-const mode = "online";   // the institute teaches online, so only online lessons are shown
 let plans = [];
+const niceName = v => { let s = String(v || "").trim(); if (!s) return ""; if (s.includes("@")) s = s.split("@")[0].replace(/[._\-\d]+/g, " ").trim(); return s.split(/\s+/).filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" "); };
+const isBrk = s => /^(break|استراحة)$/i.test(String(s.subject || "").trim());
+const ORDER = [1, 2, 3, 4, 5, 6, 0];
+const DN = Object.fromEntries(DAYS.map(([d, en, a]) => [d, [en, a]]));
+const tr = s => t12(s.start) + " &ndash; " + t12(s.end);
 
 onAuthStateChanged(auth, async u => {
   if (!u) return $("app").innerHTML = '<h1>My Timetable</h1><p>Please <a href="login.html">log in</a> first.</p>';
   let classes = null, failed = "";
   try { const s = await getDoc(doc(db, "students", u.uid)); if (s.exists()) classes = s.data().classes || null; } catch (e) { failed = e.code || e.message; }
-  if (classes) for (const [sec, name, ar] of SECS) {
-    const lvl = classes[sec]; if (!lvl) continue;
-    let p = null;
-    try { const d = await getDoc(doc(db, "classPlans", planId(sec, lvl))); if (d.exists()) p = d.data(); } catch (e) {}
-    plans.push({ sec, name, ar, lvl, p });
+  if (classes) {
+    const got = await Promise.all(SECS.map(async ([sec, name, ar]) => {
+      const lvl = classes[sec]; if (!lvl || lvl === "none") return null;
+      let p = null;
+      try { const d = await getDoc(doc(db, "classPlans", planId(sec, lvl))); if (d.exists()) p = d.data(); } catch (e) {}
+      return { sec, name, ar, lvl, p };
+    }));
+    plans = got.filter(Boolean);
   }
   draw(!classes, failed);
 });
+
+const cell = list => list.map(s => {
+  if (isBrk(s)) return "<b>Break</b>";
+  const w = String(s.where || ""), tn = niceName(s.teacher);
+  return `<div><b>${esc(s.subject)}</b>${tn ? `<small>${esc(tn)}</small>` : ""}${/^https?:\/\//i.test(w) ? `<a class="jn" href="${esc(w)}" target="_blank" rel="noopener">Join class</a>` : (w ? `<small>${esc(w)}</small>` : "")}</div>`;
+}).join("");
+
+// the whole week: times down the side, days across the top
+function weekTable(slots, today) {
+  const days = ORDER.filter(d => slots.some(s => Number(s.day) === d));
+  const keys = [...new Set(slots.map(s => s.start + "|" + s.end))].sort();
+  let h = `<div class="tw"><table class="tb"><thead><tr><th class="tm0">Time</th>${days.map(d => `<th class="${d === today ? "td" : ""}">${DN[d][0]}${d === today ? " &middot; today" : ""}</th>`).join("")}</tr></thead><tbody>`;
+  keys.forEach(k => {
+    const [a, b] = k.split("|"), row = slots.filter(s => s.start === a && s.end === b);
+    const time = `<td class="tm">${tr({ start: a, end: b })}</td>`;
+    if (row.length === days.length && row.every(isBrk)) return h += `<tr class="brk">${time}<td colspan="${days.length}">BREAK</td></tr>`;
+    h += `<tr>${time}${days.map(d => { const c = row.filter(s => Number(s.day) === d); return `<td class="${d === today ? "td" : ""}${c.length ? "" : " em"}">${c.length ? cell(c) : "&mdash;"}</td>`; }).join("")}</tr>`;
+  });
+  return h + "</tbody></table></div>";
+}
+
+// phone: one day at a time
+function dayTabs(slots, today, pid) {
+  const days = ORDER.filter(d => slots.some(s => Number(s.day) === d));
+  const sel = days.includes(today) ? today : days[0];
+  let h = `<div class="dt" data-p="${pid}">${days.map(d => `<button type="button" data-d="${d}" class="${d === sel ? "on " : ""}${d === today ? "tdy" : ""}">${DN[d][0].slice(0, 3)}</button>`).join("")}</div>`;
+  days.forEach(d => {
+    const ds = slots.filter(s => Number(s.day) === d).sort((x, y) => String(x.start).localeCompare(String(y.start)));
+    h += `<div class="pn${d === sel ? " on" : ""}" data-p="${pid}" data-d="${d}"><p class="sm"><b style="color:#0a3f31;font-size:1.05rem">${DN[d][0]}</b> &middot; <span dir="rtl" lang="ar">${DN[d][1]}</span>${d === today ? " &middot; today" : ""}</p><div class="tw"><table class="tb one"><thead><tr><th class="tm0" style="width:112px">Time</th><th style="text-align:left">Subject</th></tr></thead><tbody>` +
+      ds.map(s => isBrk(s) ? `<tr class="brk"><td class="tm">${tr(s)}</td><td>BREAK</td></tr>` : `<tr><td class="tm">${tr(s)}</td><td>${cell([s])}</td></tr>`).join("") + "</tbody></table></div></div>";
+  });
+  return h;
+}
 
 function draw(noClasses, failed) {
   const today = new Date().getDay();
@@ -71,26 +134,23 @@ function draw(noClasses, failed) {
     <div class="lk"><a href="subjects.html">📖 My subjects and books</a><a href="classroom.html">🎧 Classroom</a></div>`;
   if (failed) h += `<p class="er">Some data could not be loaded (${esc(failed)}). Please refresh.</p>`;
   if (noClasses) h += '<div class="emp"><p class="no" style="margin:0">You have not chosen your classes yet.</p><p style="margin:8px 0 0"><a href="index.html">Open the Home page</a> and choose them, then come back here.</p></div>';
-  plans.forEach(({ name, ar, lvl, p }) => {
-    const slots = ((p && p.slots) || []).filter(s => mode === "all" || (s.mode || "both") === "both" || s.mode === "online");
+  plans.forEach(({ name, ar, lvl, p }, n) => {
+    const slots = ((p && p.slots) || []).filter(s => s.start && s.end && s.subject);
     let body = "";
-    if (!slots.length) body = `<p class="no">${p && (p.slots || []).length ? "No online lessons yet." : "The timetable for this class will be added soon."}</p>`;
+    if (!slots.length) body = `<p class="no">The timetable for this class will be added soon.</p>`;
     else {
-      if (p.tz) body += `<p class="nt">Times are in ${esc(p.tz)}.</p>`;
-      DAYS.forEach(([d, en, a]) => {
-        const ds = slots.filter(s => Number(s.day) === d).sort((x, y) => String(x.start).localeCompare(String(y.start)));
-        if (!ds.length) return;
-        body += `<div class="dy${d === today ? " today" : ""}"><h3>${en} · <span dir="rtl" lang="ar">${a}</span></h3>` + ds.map(s => {
-          const w = String(s.where || "");
-          const where = /^https?:\/\//i.test(w) ? `<a class="jn" href="${esc(w)}" target="_blank" rel="noopener">Join class</a>` : (w ? esc(w) : "");
-          return `<div class="sl"><span class="tm">${t12(s.start)} – ${t12(s.end)}</span><span class="tx"><b>${esc(s.subject)}</b>` +
-            `${s.teacher ? `<small>👤 ${esc(s.teacher)}</small>` : ""}${where && !/^https?:\/\//i.test(w) ? `<small>📍 ${where}</small>` : ""}</span>${where && /^https?:\/\//i.test(w) ? where : ""}</div>`;
-        }).join("") + "</div>";
-      });
+      const tz = p.tzId ? `Times are in ${esc(String(p.tzId).replace(/_/g, " "))}.` : "";
+      const sem = p.term && p.term.name ? esc(p.term.name) : "";
+      body = `<p class="nt">${sem ? "<b>" + sem + "</b> &middot; " : ""}${tz}</p><div class="dk">${weekTable(slots, today)}</div><div class="ph">${dayTabs(slots, today, n)}</div>`;
     }
     h += `<section class="dp"><div class="dh"><div><h2>${esc(lvl)}</h2><p class="sec">${esc(name)}</p></div><div class="ar" dir="rtl" lang="ar">${ar}</div></div><div class="bd">${body}</div></section>`;
   });
   $("app").innerHTML = h;
+  $("app").querySelectorAll(".dt button").forEach(b => b.onclick = () => {
+    const box = b.parentNode, p = box.dataset.p;
+    box.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    $("app").querySelectorAll('.pn[data-p="' + p + '"]').forEach(x => x.classList.toggle("on", x.dataset.d === b.dataset.d));
+  });
 }
 </script>
 </body></html>

@@ -40,9 +40,9 @@ const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, m => ({ "&": "&am
 const BC = {
   islamic: ["Rawdatul Atfal 1", "Rawdatul Atfal 2", "Ibtidai 1", "Ibtidai 2", "Ibtidai 3", "I'dadi 1", "I'dadi 2", "I'dadi 3", "Thanawi 1", "Thanawi 2", "Thanawi 3"],
   western: ["Kindergarten (KG)", "Primary 1", "Primary 2", "Primary 3", "Primary 4", "Primary 5", "Primary 6", "JSS 1", "JSS 2", "JSS 3", "SSS 1", "SSS 2", "SSS 3"],
-  tech: ["Beginner", "Intermediate", "Advanced"]
+  tech: ["AI and Machine Learning", "Frontend Web Development", "Backend Web Development", "Full Stack Web Development", "Graphic Design", "UI/UX Design", "3D Modeling"]
 };
-const SN = { islamic: "Arabic and Islamic", western: "Western", tech: "Technology" };
+const SN = { islamic: "Arabic and Islamic", western: "Western", tech: "Technology skill" };
 const DAYS = [[1, "Monday"], [2, "Tuesday"], [3, "Wednesday"], [4, "Thursday"], [5, "Friday"], [6, "Saturday"], [0, "Sunday"]];
 const planId = (sec, lvl) => sec + "__" + lvl.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const TZS = (() => { let l = []; try { l = Intl.supportedValuesOf("timeZone"); } catch (e) {} if (!l.length) l = ["Africa/Lagos", "Africa/Accra", "Africa/Cairo", "Africa/Johannesburg", "Africa/Nairobi", "Europe/London", "Europe/Paris", "Asia/Riyadh", "Asia/Dubai", "Asia/Karachi", "Asia/Kolkata", "Asia/Kuala_Lumpur", "America/New_York", "America/Chicago", "America/Los_Angeles", "America/Toronto", "Australia/Sydney"]; if (!l.includes("UTC")) l.push("UTC"); return l; })();
@@ -51,17 +51,20 @@ const tzOpts = cur => TZS.map(z => `<option value="${esc(z)}"${z === cur ? " sel
 let lastTerm = {}; try { lastTerm = JSON.parse(localStorage.getItem("lastTerm") || "{}"); } catch (e) {}
 function blank() { return { subjects: [], slots: [], tzId: "Africa/Lagos", term: { name: lastTerm.name || "", start: lastTerm.start || "", end: lastTerm.end || "" } }; }
 
-let sec = "islamic", lvl = BC.islamic[0], books = [], plan = blank();
+let sec = "islamic", lvl = BC.islamic[0], books = [], plan = blank(), teacherNames = [];
 
 onAuthStateChanged(auth, async u => {
   if (!u) return $("app").innerHTML = '<h1>Classes and Timetable</h1><p>Please <a href="login.html">log in</a> first.</p>';
   let ok = false;
   try { ok = (await getDoc(doc(db, "admins", u.uid))).exists(); } catch (e) {}
   if (!ok) return $("app").innerHTML = "<h1>Classes and Timetable</h1><p>You do not have access to this page.</p>";
-  try { await loadBooks(); await loadPlan(); draw(); }
+  try { await Promise.all([loadBooks(), loadTeachers()]); await loadPlan(); draw(); }
   catch (e) { $("app").innerHTML = '<h1>Classes and Timetable</h1><p class="er">Could not load: ' + esc(e.code || e.message) + "</p>"; }
 });
 
+async function loadTeachers() {
+  try { const s = await getDocs(collection(db, "teachers")); teacherNames = s.docs.map(d => d.data().name).filter(Boolean).sort(); } catch (e) { teacherNames = []; }
+}
 async function loadBooks() {
   const s = await getDocs(query(collection(db, "courses"), where("kind", "==", "book")));
   books = s.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -75,10 +78,29 @@ const bookOpts = cur => `<option value="">No book yet</option>` + books
   .slice().sort((a, b) => (a.section === sec ? 0 : 1) - (b.section === sec ? 0 : 1) || String(a.title).localeCompare(String(b.title)))
   .map(b => `<option value="${esc(b.id)}"${b.id === cur ? " selected" : ""}>${esc(b.title || b.id)} (${esc(b.section || "?")} · ${esc(b.level || "?")})</option>`).join("");
 
+
+const ORDER = [1, 2, 3, 4, 5, 6, 0];
+const t12 = v => { const [h, m] = String(v || "").split(":").map(Number); if (isNaN(h)) return esc(v); return ((h % 12) || 12) + ":" + String(m || 0).padStart(2, "0") + " " + (h < 12 ? "AM" : "PM"); };
+const isBrk = s => /^(break|استراحة)$/i.test(String(s.subject || "").trim());
+function preview() {
+  const slots = plan.slots.filter(s => s.start && s.end && s.subject);
+  if (!slots.length) return '<p class="hint">Nothing to show yet. Add a lesson time above.</p>';
+  const days = ORDER.filter(d => slots.some(s => Number(s.day) === d)), name = Object.fromEntries(DAYS.map(([d, n]) => [d, n]));
+  const keys = [...new Set(slots.map(s => s.start + "|" + s.end))].sort();
+  const th = "background:#0a3f31;color:#fff;padding:10px 6px;font-size:.85rem", td = "padding:9px 8px;border-top:1px solid #e1ece5;vertical-align:top;font-size:.85rem";
+  let h = `<div style="overflow-x:auto;border:1.5px solid #cfe0d6;border-radius:12px"><table style="border-collapse:collapse;width:100%;min-width:560px;table-layout:fixed;background:#fff"><thead><tr><th style="${th};width:110px;text-align:left;color:#f0be4d">Time</th>${days.map(d => `<th style="${th}">${name[d]}</th>`).join("")}</tr></thead><tbody>`;
+  keys.forEach(k => {
+    const [a, b] = k.split("|"), row = slots.filter(s => s.start === a && s.end === b), tm = `<td style="${td};font-weight:700;color:#0a3f31;background:#f7fbf8">${t12(a)} &ndash; ${t12(b)}</td>`;
+    if (row.length === days.length && row.every(isBrk)) return h += `<tr>${tm.replace("#f7fbf8", "#fff6dc")}<td colspan="${days.length}" style="${td};background:#fff6dc;text-align:center;font-weight:800;letter-spacing:3px;color:#0a3f31">BREAK</td></tr>`;
+    h += `<tr>${tm}${days.map(d => { const c = row.filter(s => Number(s.day) === d); return `<td style="${td}">${c.length ? c.map(s => isBrk(s) ? "<b>Break</b>" : `<b>${esc(s.subject)}</b>${s.teacher ? `<br><span style="color:#3d5a4d;font-size:.78rem">${esc(s.teacher)}</span>` : ""}`).join("<br>") : '<span style="color:#8aa096">&mdash;</span>'}</td>`; }).join("")}</tr>`;
+  });
+  return h + "</tbody></table></div>";
+}
+
 function draw(msg, good) {
-  const subOpts = cur => `<option value="">Choose subject</option>` + plan.subjects.filter(s => s.name).map(s => `<option${s.name === cur ? " selected" : ""}>${esc(s.name)}</option>`).join("");
-  let h = `<h1>Classes and Timetable · الفصول والجدول</h1>
-  <p class="hint">Fill in each class by hand. Students see the subjects on their <b>Subjects</b> page and the times on their <b>Timetable</b> page. Pick a section and a class, edit, then tap Save. Do each class one at a time.</p>
+  const subOpts = cur => `<option value="">Choose subject</option><option${cur === "Break" ? " selected" : ""}>Break</option>` + plan.subjects.filter(s => s.name).map(s => `<option${s.name === cur ? " selected" : ""}>${esc(s.name)}</option>`).join("");
+  let h = `<datalist id="tdl">${teacherNames.map(n => `<option value="${esc(n)}">`).join("")}</datalist><h1>Classes and Timetable · الفصول والجدول</h1>
+  <p class="hint">Fill in each class by hand. Students see the subjects on their <b>Subjects</b> page and the times on their <b>Timetable</b> page. Pick a section and a class, edit, then tap Save. Do each class one at a time. The table at the bottom shows exactly how students will see it.</p>
   <div class="cd"><div class="g2">
     <div><label>Section</label><select id="sec">${Object.keys(BC).map(k => `<option value="${k}"${k === sec ? " selected" : ""}>${SN[k]}</option>`).join("")}</select></div>
     <div><label>Class</label><select id="lvl">${BC[sec].map(l => `<option${l === lvl ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
@@ -88,16 +110,16 @@ function draw(msg, good) {
     h += `<div class="rw sub">
       <div><label>Subject name</label><input data-k="subjects.${i}.name" value="${esc(s.name)}" placeholder="Qur'an"></div>
       <div><label>Arabic name (optional)</label><input data-k="subjects.${i}.nameAr" dir="rtl" value="${esc(s.nameAr)}" placeholder="القرآن الكريم"></div>
-      <div><label>Teacher (optional)</label><input data-k="subjects.${i}.teacher" value="${esc(s.teacher)}"></div>
+      <div><label>Teacher (choose from the list)</label><input data-k="subjects.${i}.teacher" list="tdl" value="${esc(s.teacher)}" placeholder="Ustadh ..."></div>
       <div><label>Book</label><select data-k="subjects.${i}.bookId">${bookOpts(s.bookId)}</select></div>
       <div><button class="b rm" type="button" data-rm="subjects.${i}">Remove</button></div></div>`;
   });
   h += `<p><button class="b sm" type="button" id="addSub">+ Add subject</button></p></div>
-  <div class="cd"><h2>Timetable · الجدول</h2><p class="hint">The timetable is for one <b>term</b>. Give the term a name and its start and end dates. Each lesson row below is repeated every week until the term ends. Use 24-hour times (for example 16:30). Next term, change the term and the lessons, then Save.</p>
+  <div class="cd"><h2>Timetable · الجدول</h2><p class="hint">The timetable is for one <b>semester</b>. Give the semester a name and its start and end dates. Each lesson row below is repeated every week until the semester ends. Use 24-hour times (for example 16:30). Next semester, change the semester and the lessons, then Save.</p>
     <div class="g3">
-      <div><label>Term name</label><input id="tn" value="${esc(plan.term.name)}" placeholder="First Term 2026/2027"></div>
-      <div><label>Term starts</label><input id="ts" type="date" value="${esc(plan.term.start)}"></div>
-      <div><label>Term ends</label><input id="te" type="date" value="${esc(plan.term.end)}"></div>
+      <div><label>Semester name</label><input id="tn" value="${esc(plan.term.name)}" placeholder="First Semester 2027"></div>
+      <div><label>Semester starts</label><input id="ts" type="date" value="${esc(plan.term.start)}"></div>
+      <div><label>Semester ends</label><input id="te" type="date" value="${esc(plan.term.end)}"></div>
     </div>
     <label>Time zone of this class (country time)</label><select id="tz">${tzOpts(plan.tzId)}</select>
     <p class="hint">Pick the city or country whose time you are using. Students see the time in this zone and also in their own local time. If one lesson uses a different country's time, change it on that lesson.</p>`;
@@ -107,12 +129,13 @@ function draw(msg, good) {
       <div><label>From</label><input type="time" data-k="slots.${i}.start" value="${esc(s.start)}"></div>
       <div><label>To</label><input type="time" data-k="slots.${i}.end" value="${esc(s.end)}"></div>
       <div><label>Subject</label><select data-k="slots.${i}.subject">${subOpts(s.subject)}</select></div>
-      <div><label>Teacher</label><input data-k="slots.${i}.teacher" value="${esc(s.teacher)}"></div>
+      <div><label>Teacher</label><input data-k="slots.${i}.teacher" list="tdl" value="${esc(s.teacher)}"></div>
       <div><label>Class link (Zoom, Meet...)</label><input data-k="slots.${i}.where" value="${esc(s.where)}" placeholder="https://..."></div>
       <div><label>Time zone of this lesson</label><select data-k="slots.${i}.tz"><option value="">Same as class</option>${tzOpts(s.tz)}</select></div>
       <div><button class="b rm" type="button" data-rm="slots.${i}">Remove</button></div></div>`;
   });
   h += `<p><button class="b sm" type="button" id="addSlot">+ Add lesson time</button></p></div>
+  <div class="cd"><h2>How students will see it · الجدول</h2><p class="hint">This table updates as you add lessons. Choose <b>Break</b> as the subject to make a break row.</p>${preview()}</div>
   <div class="cd"><h2>Copy from another class</h2><p class="hint">Saves time: copy the subjects and times of another class into this one, then change what is different. Nothing is saved until you tap Save.</p>
     <div class="g2"><div><label>Section</label><select id="csec">${Object.keys(BC).map(k => `<option value="${k}">${SN[k]}</option>`).join("")}</select></div><div><label>Class</label><select id="clvl">${BC.islamic.map(l => `<option>${esc(l)}</option>`).join("")}</select></div></div>
     <p><button class="b sm" type="button" id="cp">Copy into this class</button></p></div>
@@ -159,8 +182,8 @@ async function save() {
   }));
   const dropped = plan.slots.length - slots.length;
   const term = { name: String(plan.term.name || "").trim(), start: plan.term.start || "", end: plan.term.end || "" };
-  if (!term.name) { $("sv").disabled = false; return draw("Please give the term a name (for example First Term 2026/2027).", false); }
-  if (term.start && term.end && term.end < term.start) { $("sv").disabled = false; return draw("The term end date is before the start date.", false); }
+  if (!term.name) { $("sv").disabled = false; return draw("Please give the semester a name (for example First Semester 2027).", false); }
+  if (term.start && term.end && term.end < term.start) { $("sv").disabled = false; return draw("The semester end date is before the start date.", false); }
   try {
     await setDoc(doc(db, "classPlans", planId(sec, lvl)), { section: sec, level: lvl, subjects, slots, tzId: plan.tzId || "Africa/Lagos", term, updatedAt: serverTimestamp() });
     plan.subjects = subjects; plan.slots = slots; plan.term = term;
