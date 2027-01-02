@@ -286,9 +286,10 @@ async function loadAnns() {
     const a = as.find(k => k.id === b.dataset.gd);
     if (!confirm("Delete this notice from the site?")) return;
     await deleteDoc(doc(db, "announcements", b.dataset.gd)); loadAnns();
-    if (a && confirm("Emails and phone alerts that were already sent cannot be taken back.\n\nSend a short email telling the " + (a ? (a.audience || "students") : "students") + " this notice was cancelled?")) {
+    if (a && confirm("Emails and phone alerts that were already sent cannot be taken back.\n\nOnly tap OK if this notice was WRONG and the " + (a.audience || "students") + " must ignore it.\nIf you are only replacing it with a new notice, tap Cancel.\n\nSend the cancellation email now?")) {
       try {
-        const n = await mailAll("Notice cancelled: " + a.title, 'Please ignore the notice titled "' + a.title + '". It has been cancelled.\n\n━━━━━━━━━━\n\nيُرجى تجاهل الإشعار بعنوان «' + (a.titleAr || a.title) + '». لقد تم إلغاؤه.', a.audience || "students");
+        const dt = a.createdAt ? a.createdAt.toDate().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+        const n = await mailAll("Notice cancelled: " + a.title + (dt ? " (" + dt + ")" : ""), 'Please ignore the OLD notice titled "' + a.title + '"' + (dt ? " that was sent on " + dt : "") + '. It has been cancelled. If you received a new notice after this one, that new notice is correct.\n\n━━━━━━━━━━\n\nيُرجى تجاهل الإشعار القديم بعنوان «' + (a.titleAr || a.title) + '»' + (dt ? " الذي أُرسل بتاريخ " + dt : "") + '. لقد تم إلغاؤه. وإذا وصلك إشعار جديد بعد هذا فهو الصحيح.', a.audience || "students");
         alert("Cancellation email sent to " + n + " person" + (n === 1 ? "" : "s") + ".");
       } catch (e) { alert("The cancellation email did not send: " + (e.message || e)); }
     }
