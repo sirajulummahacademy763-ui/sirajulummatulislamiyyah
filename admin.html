@@ -112,6 +112,7 @@ function build() {
   <div class="cd"><h2>Your courses and books</h2><div id="cl">Loading...</div></div>
   <div class="cd"><h2>Teachers</h2>
     <p style="margin-top:0">The teacher must first register on the site. Then enter the email they registered with.</p>
+    <label>Title (shown before the name)</label><select id="tti"><option value="Ustadh">Ustadh</option><option value="Ustadha">Ustadha</option><option value="Sheikh">Sheikh</option></select>
     <label>Teacher email</label><input id="te" type="email">
     <button id="tab" type="button">Add teacher</button> <span id="tam"></span>
     <div id="tl" style="margin-top:14px"></div></div>
@@ -414,15 +415,26 @@ async function certList() {
 async function loadTeachers() {
   try {
     const s = await getDocs(collection(db, "teachers"));
-    teachers = s.docs.map(d => ({ id: d.id, name: d.data().name || d.id }));
+    teachers = s.docs.map(d => ({ id: d.id, name: d.data().name || d.id, title: d.data().title || "", baseName: d.data().baseName || "" }));
   } catch (e) { teachers = []; }
   $("tt").innerHTML = teachers.length ? teachers.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("") : '<option value="">No teachers added yet</option>';
   if (people.length) drawPeople();
-  $("tl").innerHTML = teachers.length ? teachers.map(t => `<div class="it"><span>${esc(t.name)}</span><button class="sm" data-rt="${t.id}">Remove</button></div>`).join("") : "<p>No teachers yet.</p>";
+  $("tl").innerHTML = teachers.length ? teachers.map(t => `<div class="it"><span>${esc(t.title ? t.name : properName(t.name) + " (choose a title)")}</span><select data-ti="${t.id}" style="max-width:110px"><option value="">Title</option>${TITLES.map(x => `<option value="${x}"${t.title === x ? " selected" : ""}>${x}</option>`).join("")}</select><button class="sm" data-rt="${t.id}">Remove</button></div>`).join("") : "<p>No teachers yet.</p>";
+  $("tl").querySelectorAll("[data-ti]").forEach(s => s.onchange = () => { if (s.value) setTitle(s.dataset.ti, s.value); });
   $("tl").querySelectorAll("[data-rt]").forEach(b => b.onclick = async () => {
     if (!confirm("Remove this teacher?")) return;
     await deleteDoc(doc(db, "teachers", b.dataset.rt)); loadTeachers();
   });
+}
+
+// A teacher is always written as a respected name: "Ustadh Ahmad Bello". Capitals fixed, any old title replaced.
+const TITLES = ["Ustadh", "Ustadha", "Sheikh"];
+const properName = n => String(n || "").replace(/^\s*(sheikh|shaykh|shaikh|ustadh|ustadha|ustaz|ustaza)\.?\s+/i, "").replace(/[._\d]+/g, " ").replace(/\s+/g, " ").trim().split(" ").filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+async function setTitle(id, title) {
+  const t = teachers.find(x => x.id === id); if (!t) return;
+  const base = t.baseName || properName(t.name);
+  await updateDoc(doc(db, "teachers", id), { title, baseName: base, name: title + " " + base });
+  loadTeachers();
 }
 
 async function addTeacher() {
@@ -432,7 +444,8 @@ async function addTeacher() {
     const s = await getDocs(query(collection(db, "students"), where("email", "==", email)));
     if (s.empty) return say("tam", "No registered user with that email. They must register first.");
     const d = s.docs[0];
-    await setDoc(doc(db, "teachers", d.id), { name: d.data().name || email, email });
+    const title = $("tti").value, base = properName(d.data().name || email.split("@")[0]);
+    await setDoc(doc(db, "teachers", d.id), { name: title + " " + base, title, baseName: base, email });
     say("tam", "Teacher added.", true); $("te").value = ""; loadTeachers();
   } catch (e) { say("tam", "Failed: " + (e.code || e.message)); }
 }

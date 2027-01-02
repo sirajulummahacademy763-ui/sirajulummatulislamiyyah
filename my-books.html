@@ -33,25 +33,32 @@ import { auth, db } from "./firebase-config.js";
 const $ = id => document.getElementById(id);
 const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
 const cp = import("./coin-price.js").catch(() => null);   // starts loading now; only used to show dollar prices
-let user, coins = 0, st = {}, books = [], mine = new Set(), cash = {};
+let user, coins = 0, st = {}, books = [], mine = new Set(), cash = {}, fee = null, paid = new Set();
+const slug0 = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const TECHKEY = { "AI and Machine Learning": "techAI", "Frontend Web Development": "techFrontend", "Backend Web Development": "techBackend", "Full Stack Web Development": "techFullstack", "Graphic Design": "techGraphics", "UI/UX Design": "techUIUX", "3D Modeling": "tech3D" };
+// The fee that opens the books of a class or skill this semester
+const bookKey = (sec, lv) => sec === "islamic" ? "arabicBook-" + slug0(lv) : sec === "western" ? "westernBook-" + slug0(lv) : (TECHKEY[lv] || "");
 
 onAuthStateChanged(auth, async u => {
   if (!u) return location.href = "login.html";
   user = u;
   try {
-    const [bs, es, s] = await Promise.all([
+    const [bs, es, s, fc] = await Promise.all([
       getDocs(query(collection(db, "courses"), where("kind", "==", "book"), where("published", "==", true))),
       getDocs(query(collection(db, "enrollments"), where("uid", "==", u.uid))),
-      getDoc(doc(db, "students", u.uid))
+      getDoc(doc(db, "students", u.uid)),
+      getDoc(doc(db, "fees", "current"))
     ]);
+    fee = fc.exists() ? fc.data() : null;
+    if (fee) (await getDocs(query(collection(db, "feePayments"), where("uid", "==", u.uid), where("semesterId", "==", fee.semesterId)))).forEach(d => paid.add(d.data().item));
     books = bs.docs.map(d => ({ id: d.id, ...d.data() }));
     mine = new Set(es.docs.map(d => d.data().courseId));
     st = s.exists() ? s.data() : {}; coins = st.coins || 0;
   } catch (e) { console.error(e); return $("app").innerHTML = '<h1>My books</h1><p class="er">Could not load your books (' + esc(e.code || e.message) + ').</p>'; }
   draw();
   try {
-    const m = await cp; if (!m) return;
-    for (const p of new Set(books.map(b => Number(b.price) || 0))) if (p > 0) cash[p] = await m.priceText(db, u.uid, p);
+    const mm = await cp; if (!mm || !fee) return;
+    for (const v of new Set(Object.values(fee.items || {}).map(Number))) if (v > 0) cash[v] = await mm.priceText(db, u.uid, v);
     draw();
   } catch (e) {}
 });
@@ -66,39 +73,25 @@ function parts() {
   ];
 }
 
-function act(b) {
-  const p = Number(b.price) || 0;
-  if (mine.has(b.id)) return `<a class="btn" href="book-reader.html?id=${encodeURIComponent(b.id)}&cat=${b.section}">Open book</a>`;
-  return `<button type="button" data-u="${esc(b.id)}" ${coins < p ? "disabled" : ""}>${coins < p ? "Need " + p + " coins" : "Unlock for " + p + " coins"}</button>`;
+// A book opens when the book fee of the student's class (or the fee of the skill) is paid this semester
+function act(b, open) {
+  if (open || mine.has(b.id)) return `<a class="btn" href="book-reader.html?id=${encodeURIComponent(b.id)}&cat=${b.section}">Open book</a>`;
+  return `<a class="btn" href="fees.html" style="background:#fff;color:#0a3f31;border:1.5px solid #0a3f31">Pay the fee to open</a>`;
 }
 
 function draw() {
-  let h = `<h1>My books</h1><div class="sh2"><span class="bal">Your coins: <b>${coins}</b></span><a href="wallet.html">Buy coins</a></div>`;
+  let h = `<h1>My books</h1><div class="sh2"><span class="bal">Your books open when you pay your semester fee.</span><a href="fees.html">Go to Fees</a></div>`;
   parts().forEach(pt => {
     h += `<section class="mb"><h2>${pt.title} <span dir="rtl" lang="ar" style="font-size:.8em">&middot; ${pt.ar}</span></h2>`;
     if (!pt.mine.length) { h += `<p class="soon">${pt.none} Ask the admin if you need to change this.</p></section>`; return; }
     pt.mine.forEach(lv => {
+      const key = bookKey(pt.sec, lv), open = !!key && paid.has(key), amount = fee && fee.items ? Number(fee.items[key]) || 0 : 0;
       const bs = books.filter(b => b.section === pt.sec && (b.level === lv || b.level === "All classes")).sort((a, b) => (a.order || 0) - (b.order || 0));
-      h += `<p class="for">For your ${pt.what}: <b>${esc(lv)}</b></p>`;
-      h += bs.length ? bs.map(b => { const p = Number(b.price) || 0; return `<div class="bk"><div><b>${esc(b.title)}</b><small>${cash[p] ? "<b style=\"color:#0a3f31;font-size:1.05rem\">" + esc(cash[p]) + "</b> &middot; " : ""}${p} coins</small></div>${act(b)}</div>`; }).join("") : '<p class="soon">Book coming soon.</p>';
+      h += `<p class="for">For your ${pt.what}: <b>${esc(lv)}</b>${open ? ' &middot; <span style="color:#0a7a4f;font-weight:700">Fee paid &#10003;</span>' : amount ? ' &middot; Fee: <b>' + (cash[amount] ? esc(cash[amount]) : amount + " coins") + '</b>' : ""}</p>`;
+      h += bs.length ? bs.map(b => `<div class="bk"><div><b>${esc(b.title)}</b></div>${act(b, open)}</div>`).join("") : '<p class="soon">Book coming soon.</p>';
     });
     h += `</section>`;
   });
   $("app").innerHTML = h;
-  $("app").querySelectorAll("[data-u]").forEach(b => b.onclick = () => unlock(b.dataset.u, b));
-}
-
-async function unlock(id, btn) {
-  const b = books.find(x => x.id === id), p = Number(b.price) || 0;
-  if (coins < p) return alert("You do not have enough coins.");
-  if (!confirm(`Unlock "${b.title}" for ${p} coins?`)) return;
-  btn.disabled = true; btn.textContent = "Please wait...";
-  try {
-    const w = writeBatch(db);
-    w.update(doc(db, "students", user.uid), { coins: coins - p, lastPurchase: id });
-    w.set(doc(db, "enrollments", user.uid + "_" + id), { uid: user.uid, courseId: id, createdAt: serverTimestamp() });
-    await w.commit();
-    location.href = "book-reader.html?id=" + encodeURIComponent(id) + "&cat=" + b.section;
-  } catch (e) { console.error(e); alert("Could not unlock this book. Refresh and try again. (" + (e.code || e.message) + ")"); btn.disabled = false; }
 }
 </script></body></html>

@@ -39,6 +39,13 @@ import { auth, db } from "./firebase-config.js";
 const $ = id => document.getElementById(id);
 const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
 const SECS = [["islamic", "Arabic and Islamic Studies", "العلوم العربية والإسلامية"], ["western", "Western Studies", "الدراسات الغربية"], ["tech", "Technology", "التقنية"]];
+// A teacher is shown by name only: never an email address, and never in capitals
+const niceName = v => {
+  let s = String(v || "").trim(); if (!s) return "";
+  if (s.includes("@")) s = s.split("@")[0];
+  s = s.replace(/[._\-\d]+/g, " ").replace(/\s+/g, " ").trim();
+  return s.split(" ").filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+};
 const planId = (sec, lvl) => sec + "__" + lvl.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 onAuthStateChanged(auth, async u => {
@@ -67,11 +74,9 @@ onAuthStateChanged(auth, async u => {
         if (s.bookId) { try { const b = await getDoc(doc(db, "courses", s.bookId)); if (b.exists() && b.data().published !== false) book = b.data(); } catch (e) {} }
         if (book) {
           const cat = book.section || sec, p = Number(book.price) || 0;
-          btn = mine.has(s.bookId)
-            ? `<a class="bt" href="pdf.html?id=${encodeURIComponent(s.bookId)}&c=${encodeURIComponent(cat)}">Open book</a>`
-            : `<a class="bt alt" href="library.html?category=${encodeURIComponent(cat)}">Get book${p ? " · " + p + " coins" : ""}</a>`;
+          btn = `<a class="bt" href="my-books.html">Open in My books</a>`;
         } else if (s.bookId) btn = '<small>Book coming soon</small>';
-        return `<div class="sb"><b>${esc(s.name)}</b>${s.nameAr ? `<span class="ar" dir="rtl" lang="ar">${esc(s.nameAr)}</span>` : ""}${s.teacher ? `<span class="tc">👤 ${esc(s.teacher)}</span>` : ""}${btn ? `<div class="bk">${btn}</div>` : ""}</div>`;
+        return `<div class="sb"><b>${esc(s.name)}</b>${s.nameAr ? `<span class="ar" dir="rtl" lang="ar">${esc(s.nameAr)}</span>` : ""}${niceName(s.teacher) ? `<span class="tc">👤 ${esc(niceName(s.teacher))}</span>` : ""}${btn ? `<div class="bk">${btn}</div>` : ""}</div>`;
       }));
       body = `<div class="gr">${cards.join("")}</div>`;
     }
