@@ -197,15 +197,19 @@ async function syncReport(x) {
   const tm = terms.find(t => t.id === tid) || {};
   const rid = u => u + "__" + tid + "__" + sec;
   for (const u of Object.keys(people)) {
-    let sc = 0, mx = 0;
-    for (const e of exAll) {
-      const r = rs.find(z => z.uid === u && z.examId === e.id);
-      if (r && r.status === "graded") { sc += r.score; mx += e.maxScore; }
-      else if (!r && e.closesAt.toMillis() < now) mx += e.maxScore;   // did not take it: counts as 0 once it is closed
-    }
-    if (!mx) continue;
-    const v = Math.round(sc / mx * 1000) / 10;
-    const d = { uid: u, studentName: people[u], classKey: key, section: sec, level: lvl, termId: tid, termName: tm.name || "", session: tm.session || "", marks: { [sub]: v }, updatedAt: serverTimestamp(), by: uid, byName: myName };
+    // Test counts 20 and Exam counts 80. Obtained = test part + exam part.
+    const part = kind => { let sc = 0, mx = 0;
+      for (const e of exAll) { if ((e.kind === "exam" ? "exam" : "test") !== kind) continue;
+        const r = rs.find(z => z.uid === u && z.examId === e.id);
+        if (r && r.status === "graded") { sc += r.score; mx += e.maxScore; }
+        else if (!r && e.closesAt.toMillis() < now) mx += e.maxScore;   // did not take it: counts as 0 once it is closed
+      }
+      return mx ? Math.round(sc / mx * (kind === "exam" ? 80 : 20) * 10) / 10 : null; };
+    const tp = part("test"), ep = part("exam");
+    if (tp == null && ep == null) continue;
+    const v = Math.round(((tp || 0) + (ep || 0)) * 10) / 10;
+    const pp = { test: tp == null ? "" : tp, exam: ep == null ? "" : ep };
+    const d = { uid: u, studentName: people[u], classKey: key, section: sec, level: lvl, termId: tid, termName: tm.name || "", session: tm.session || "", marks: { [sub]: v }, parts: { [sub]: pp }, updatedAt: serverTimestamp(), by: uid, byName: myName };
     if (!cards[u]) d.status = "draft";
     await setDoc(doc(db, "reportCards", rid(u)), d, { merge: true });
     cards[u] = { ...(cards[u] || {}), ...d, marks: { ...((cards[u] && cards[u].marks) || {}), [sub]: v } };
@@ -216,7 +220,7 @@ async function syncReport(x) {
   const rows = Object.values(cards).map(c => { let tot = 0; all.forEach(k => { if (typeof (c.marks || {})[k] === "number") tot += c.marks[k]; }); const max = all.length * MAXM; return { c, tot: Math.round(tot * 10) / 10, pct: max ? Math.round(tot / max * 1000) / 10 : 0 }; }).sort((a, b) => b.pct - a.pct);
   let pos = 0, prev = null; rows.forEach((r, n) => { if (r.pct !== prev) { pos = n + 1; prev = r.pct; } r.pos = pos; });
   for (const r of rows) await setDoc(doc(db, "reportCards", rid(r.c.uid)), { total: r.tot, percentage: r.pct, grade: gradeOf(r.pct), position: r.pos, classSize: rows.length, updatedAt: serverTimestamp() }, { merge: true });
-  return '<p class="ok" style="margin:0 0 6px">Report cards updated for <b>' + esc(sub) + "</b> (" + esc(tm.name || "term") + '). Tests and exams of this subject are added together and out of 100.</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><tr style="text-align:left;color:#4b6358"><th>Pos</th><th>Student</th><th>' + esc(sub) + "</th><th>Total</th><th>%</th><th>Grade</th></tr>" +
+  return '<p class="ok" style="margin:0 0 6px">Report cards updated for <b>' + esc(sub) + "</b> (" + esc(tm.name || "term") + '). Tests count 20 and exams count 80, added together out of 100.</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><tr style="text-align:left;color:#4b6358"><th>Pos</th><th>Student</th><th>' + esc(sub) + "</th><th>Total</th><th>%</th><th>Grade</th></tr>" +
     rows.map(r => "<tr style=\"border-top:1px solid #e2eee7\"><td>" + r.pos + "</td><td>" + esc(r.c.studentName) + "</td><td>" + (typeof (r.c.marks || {})[sub] === "number" ? r.c.marks[sub] : "-") + "</td><td>" + r.tot + "</td><td>" + r.pct + "</td><td><b>" + gradeOf(r.pct) + "</b></td></tr>").join("") + '</table></div><p class="hint" style="margin:6px 0 0">Students see the report card after you issue it on the Issue Reports page.</p>';
 }
 </script>
