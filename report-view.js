@@ -33,7 +33,7 @@ export async function buildReport(db, uid, name, classes) {
     const cs = await getDocs(query(collection(db, "reportCards"), where("uid", "==", uid), where("status", "==", "issued")));
     cs.docs.map(d => d.data()).filter(c => !out.term || !out.term.id || c.termId === out.term.id).forEach(c => {
       const g = out.sheets.find(x => x.sec === c.section && x.level === c.level);
-      if (g) g.card = { nameAr: c.nameAr || "", marks: c.marks || {}, total: c.total, percentage: c.percentage, grade: c.grade, position: c.position, classSize: c.classSize, by: c.by || "" };
+      if (g) g.card = { nameAr: c.nameAr || "", marks: c.marks || {}, parts: c.parts || {}, total: c.total, percentage: c.percentage, grade: c.grade, position: c.position, classSize: c.classSize, by: c.by || "" };
     });
   } catch (e) {}
   // signatures and stamp (uploaded on the Signatures page)
@@ -185,7 +185,7 @@ export const reportCss = `
 .rp table.rs td.n{text-align:left;font-weight:600}
 .rp table.rs td.a{font-family:Amiri,serif;text-align:right;font-size:clamp(.75rem,3vw,1.05rem);color:#0a3f31}
 .rp table.rs td.o{font-weight:800;color:#0a3f31}
-.rp table.rs td.lo{color:#b3261e}
+.rp table.rs td.lo{color:#b3261e}.rp table.rs th small{font-weight:400;opacity:.85}
 .rp table.rs tr.tt td{background:#e6f1ea;font-weight:800;color:#0a3f31;border-top:2px solid #0a3f31}
 .rp .sh .hol{padding:0 16px}
 .rp .sh .sg{padding:0 16px 16px}
@@ -210,7 +210,7 @@ const GREN = { A: "Excellent", B: "Very Good", C: "Good", D: "Pass", F: "Fail" }
 const ord = n => { n = Number(n); if (!n) return esc(n); const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 function sheet(d, g) {
   const MAX = 100, PASS = 50;
-  const cd = g.card || null, mk = (cd && cd.marks) || {};
+  const cd = g.card || null, mk = (cd && cd.marks) || {}, pt = (cd && cd.parts) || {};
   let rows = g.subjects && g.subjects.length ? g.subjects.slice() : [];
   Object.keys(mk).forEach(k => { if (!rows.some(x => x.name === k)) rows.push({ name: k, nameAr: "" }); });
   const semTxt = d.term ? esc(d.term.name) : "";
@@ -219,6 +219,7 @@ function sheet(d, g) {
   const passed = pct != null ? pct >= PASS : null;
   const obtTot = rows.length * MAX, passTot = rows.length * PASS;
   const tot = cd && cd.total != null ? cd.total : "";
+  const tv = (p, k) => p && p[k] !== "" && p[k] != null ? esc(p[k]) : "";
   const r = (en, v, ar, cls) => `<tr><td class="k">${en}</td><td class="v ${cls || ""}">${v || ""}</td><td class="ka" dir="rtl" lang="ar">${ar}</td></tr>`;
   let h = `<section class="sh"><div class="hd"><div class="l"><div class="e1">SIRAJUL UMMAH<br>ISLAMIC INSTITUTE</div><div class="tg">Qur’an, Arabic and Islamic Studies, Western Studies and Technology</div></div><img src="logo.svg" alt="" onerror="this.style.display='none'"><div class="r"><div class="a1" dir="rtl" lang="ar">معهد سراج الأمة<br>الإسلامي</div></div></div>`;
   h += `<div class="st"><b>Student Report Sheet · ${SEC[g.sec]} Section</b><span dir="rtl" lang="ar">كشف الدرجات · ${SECAR[g.sec]}</span></div>`;
@@ -237,9 +238,9 @@ function sheet(d, g) {
   h += `<div class="bx"><h3>Result · <span style="font-family:Amiri,serif">النتيجة</span></h3>`;
   if (!rows.length) h += `<p class="none" style="text-align:center">The subjects of this class have not been added yet.</p>`;
   else {
-    h += `<table class="rs"><tr><th>#</th><th class="s">Subject</th><th>Arabic</th><th>Obtainable</th><th>Pass</th><th>Obtained</th></tr>`;
-    h += rows.map((x, i) => { const m = typeof mk[x.name] === "number" ? mk[x.name] : ""; const lo = m !== "" && m < PASS ? " lo" : ""; return `<tr><td>${i + 1}</td><td class="n">${esc(x.name)}</td><td class="a" dir="rtl">${esc(x.nameAr)}</td><td>${MAX}</td><td>${PASS}</td><td class="o${lo}">${m === "" ? "" : esc(m)}</td></tr>`; }).join("");
-    h += `<tr class="tt"><td></td><td class="n">TOTAL</td><td class="a" dir="rtl">المجموع</td><td>${obtTot}</td><td>${passTot}</td><td>${tot === "" ? "" : esc(tot)}</td></tr></table>`;
+    h += `<table class="rs"><tr><th>#</th><th class="s">Subject</th><th>Arabic</th><th>Obtainable</th><th>Pass</th><th>Test<br><small>20</small></th><th>Exam<br><small>80</small></th><th>Obtained</th></tr>`;
+    h += rows.map((x, i) => { const m = typeof mk[x.name] === "number" ? mk[x.name] : ""; const lo = m !== "" && m < PASS ? " lo" : ""; return `<tr><td>${i + 1}</td><td class="n">${esc(x.name)}</td><td class="a" dir="rtl">${esc(x.nameAr)}</td><td>${MAX}</td><td>${PASS}</td><td>${tv(pt[x.name], "test")}</td><td>${tv(pt[x.name], "exam")}</td><td class="o${lo}">${m === "" ? "" : esc(m)}</td></tr>`; }).join("");
+    h += `<tr class="tt"><td></td><td class="n">TOTAL</td><td class="a" dir="rtl">المجموع</td><td>${obtTot}</td><td>${passTot}</td><td></td><td></td><td>${tot === "" ? "" : esc(tot)}</td></tr></table>`;
   }
   h += `</div>`;
   const at = (d.attendance || []).find(x => x.sec === g.sec);
