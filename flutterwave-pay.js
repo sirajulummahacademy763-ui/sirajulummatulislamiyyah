@@ -7,8 +7,8 @@ import { usdPerCoin, getRates, studentCurrency, money } from "./coin-price.js";
 
 const FLW_PUBLIC_KEY = "FLWPUBK-bb9274fc861002f2236b26b6ab2fbe4e-X"; // LIVE public key (safe to show). Never put the secret key here.
 // Currencies Flutterwave can charge. Any other currency is charged in US dollars.
-const FLW_CURRENCIES = ["USD", "GBP", "EUR", "GHS", "KES", "UGX", "TZS", "RWF", "ZMW", "XAF", "XOF", "ZAR", "MWK"];
-const ZERO_DECIMAL = ["UGX", "TZS", "RWF", "XAF", "XOF", "MWK"];
+const FLW_CURRENCIES = ["USD", "GBP", "EUR", "CAD", "GHS", "KES", "UGX", "TZS", "RWF", "ZAR", "ZMW", "XAF", "XOF", "EGP", "SAR", "AED", "QAR", "MWK"];
+const ZERO_DECIMAL = ["KES", "UGX", "TZS", "RWF", "XAF", "XOF", "EGP", "MWK"];
 const MIN_COINS = 1, MAX_COINS = 100, STEP = 1, QUICK_PACKS = [1, 5, 10, 50];
 
 let user = null, USD_PER_COIN = 1, RATES = null, MY = null, CUR = "USD", ready = false;
