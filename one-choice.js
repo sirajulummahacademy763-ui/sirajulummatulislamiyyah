@@ -11,6 +11,7 @@ const T = (en, ar) => AR ? ar : en;
 const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
 
 onAuthStateChanged(auth, async u => {
+  await new Promise(r => setTimeout(r, 1500));          // let the page show first
   if (!u || document.getElementById("onechoice")) return;
   const key = "oneOk_" + u.uid;
   try { if (sessionStorage.getItem(key)) return; } catch (e) {}
