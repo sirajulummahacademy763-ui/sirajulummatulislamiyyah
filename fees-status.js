@@ -12,7 +12,10 @@ export function cachedStatus(uid) {
   try { const c = JSON.parse(sessionStorage.getItem(KEY(uid)) || "null"); if (c && Date.now() - c.t < 600000) return c.s; } catch (e) {}
   return null;
 }
-export function clearFeeCache(uid) { try { sessionStorage.removeItem(KEY(uid)); } catch (e) {} }
+export function clearFeeCache(uid) { try { sessionStorage.removeItem(KEY(uid)); localStorage.removeItem("feeLast"); } catch (e) {} }
+// The last answer from any earlier visit (any age), so the home page can show it before the page has even signed in.
+export function lastStatus() { try { return JSON.parse(localStorage.getItem("feeLast") || "null"); } catch (e) { return null; } }
+export function saveLast(uid, s, cash) { try { localStorage.setItem("feeLast", JSON.stringify({ uid, s, cash: cash || "" })); } catch (e) {} }
 
 export async function feeStatus(db, uid) {
   // Read everything at the same time, not one after another
@@ -36,5 +39,6 @@ export async function feeStatus(db, uid) {
   const unpaid = req.filter(r => !paid.has(r.key));
   const out = { semester: fee.semester, req, unpaid, ok: unpaid.length === 0, total: unpaid.reduce((n, r) => n + r.price, 0) };
   try { sessionStorage.setItem(KEY(uid), JSON.stringify({ t: Date.now(), s: out })); } catch (e) {}
+  try { const o = JSON.parse(localStorage.getItem("feeLast") || "null"); saveLast(uid, out, o && o.uid === uid ? o.cash : ""); } catch (e) {}
   return out;
 }
