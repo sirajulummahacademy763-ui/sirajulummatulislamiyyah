@@ -39,6 +39,8 @@ onAuthStateChanged(auth, async u => {
     const s = await getDoc(doc(db, "students", u.uid));
     if (!s.exists()) return $("app").innerHTML = "<h1>Report Card</h1><p>The report card is for students.</p>";
     const d = s.data();
+    const hc = v => v && v !== "none";
+    if (!hc((d.classes || {}).islamic) && !hc((d.classes || {}).western)) return $("app").innerHTML = '<h1>Report Card</h1><p>Report cards are only for Arabic and Islamic classes and Western classes. Your programme gives you a <b>certificate</b> when you finish. Your <a href="timetable.html">timetable</a> shows your lessons.</p>';
     R = await buildReport(db, u.uid, d.name || u.email || "Student", d.classes || {});
     try { const q = await getDocs(query(collection(db, "reportShares"), where("uid", "==", u.uid))); if (q.docs[0]) shareId = q.docs[0].id; } catch (e) {}
     draw();
