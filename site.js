@@ -1,7 +1,3 @@
-/* speed: start downloading the Firebase files and open the connections at once, instead of when each check asks for them */
-(function(){try{var h=document.head,G="https://www.gstatic.com/firebasejs/10.12.2/",a=function(r,u,c){var l=document.createElement("link");l.rel=r;l.href=u;if(c)l.crossOrigin="anonymous";h.appendChild(l)};
-["https://www.gstatic.com","https://firestore.googleapis.com","https://identitytoolkit.googleapis.com","https://securetoken.googleapis.com"].forEach(function(u){a("preconnect",u,1)});
-["firebase-app.js","firebase-auth.js","firebase-firestore.js"].forEach(function(f){a("modulepreload",G+f,1)});a("modulepreload","./firebase-config.js",1)}catch(e){}})();
 (function(){try{var T={day:["#072f25","#0a4535","#0d6a50","#052219","#0a3f31"],mid:["#0a3f31","#0f5a44","#12805f","#08342a","#0a3f31"],night:["#1a7f60","#25997a","#31b08c","#146a50","#1a7f60"]};var cur="";function set(k){if(k===cur)return;cur=k;var v=T[k],r=document.documentElement.style;r.setProperty("--night",v[0]);r.setProperty("--deep",v[1]);r.setProperty("--brand",v[2]);r.setProperty("--night2",v[3]);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",v[4])}
 function byClock(){var h=new Date().getHours();return(h>=8&&h<=16)?"day":((h>=5&&h<8)||(h>=17&&h<=19))?"mid":"night"}
 set(byClock());setInterval(function(){if(!window.__smLux)set(byClock())},600000);
