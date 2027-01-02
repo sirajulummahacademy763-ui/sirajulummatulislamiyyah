@@ -405,13 +405,16 @@ function drawFee(s, cash) {
   else b.innerHTML = '<b style="font-family:Amiri,serif;font-size:1.3rem">Semester fees</b><p style="margin:4px 0 10px;color:#e3efe8">Your fees for <b>' + esc(s.semester) + '</b> are not paid yet: ' + s.unpaid.length + ' to pay: ' + (cash ? '<b>' + esc(cash) + '</b> (' + s.total + ' coins)' : s.total + ' coins') + ' in all. You can join classes after you pay.</p><a class="btn" href="fees.html">Pay my fees</a>';
   $("feesec").hidden = false;
 }
+// Show the last known answer straight away (before sign-in finishes), then correct it when the fresh one arrives
+feeMod.then(m => { try { if (!m || !localStorage.getItem("siteIn")) return; const L = m.lastStatus(); if (L && L.s) drawFee(L.s, L.cash); } catch (e) {} });
 async function feeCard(u) {
   try {
     const m = await feeMod; if (!m) return;
+    const L = m.lastStatus(); if (L && L.uid !== u.uid) { $("feesec").hidden = true; }   // a different person signed in
     const c = m.cachedStatus(u.uid); if (c) drawFee(c);      // show the last answer at once
     const s = await m.feeStatus(db, u.uid);                   // then the fresh one
     drawFee(s);
-    if (s && !s.ok) { try { const cp = await import("./coin-price.js"); drawFee(s, await cp.priceText(db, u.uid, s.total)); } catch (e) {} }
+    if (s && !s.ok) { try { const cp = await import("./coin-price.js"); const ct = await cp.priceText(db, u.uid, s.total); drawFee(s, ct); m.saveLast(u.uid, s, ct); } catch (e) {} }
   } catch (e) {}
 }
 
@@ -425,7 +428,7 @@ onAuthStateChanged(auth, async u => {
     n = String(n).trim().split(/\s+/)[0];
     if (n === n.toUpperCase()) n = n.charAt(0) + n.slice(1).toLowerCase();
     if (n && n.indexOf("@") < 0) $("hi").textContent = "Welcome back, " + n;
-  } else visitorTerm();
+  } else { try { localStorage.removeItem("feeLast"); $("feesec").hidden = true; } catch (e) {} visitorTerm(); }
   show();
   teasers();
 });
